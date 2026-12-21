@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import PDFDocument from 'pdfkit';
 
 import { openDatabase } from '../database/client.ts';
-import { selectCards, selectModifiers } from '../database/queries.ts';
+import { selectPublishedCards, selectPublishedModifiers } from '../database/queries.ts';
 import { writeBoard } from './pdf/board.ts';
 import { registerFonts } from './pdf/draw.ts';
 import { boundCard, hintCard, modifierCard, questionCard } from './pdf/faces.ts';
@@ -34,8 +34,8 @@ async function main() {
   const flip: Flip = values.flip;
 
   const database = openDatabase();
-  const questions = await selectCards(database);
-  const modifiers = await selectModifiers(database);
+  const questions = await selectPublishedCards(database);
+  const modifiers = await selectPublishedModifiers(database);
 
   database.$client.close();
 

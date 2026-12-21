@@ -5,7 +5,7 @@ import { marked } from 'marked';
 import { loadEnv, type Plugin } from 'vite';
 
 import { openDatabase } from '../src/database/client.ts';
-import { selectCards, selectModifiers } from '../src/database/queries.ts';
+import { selectPublishedCards, selectPublishedModifiers } from '../src/database/queries.ts';
 import type { cards, modifiers } from '../src/database/schema.ts';
 import type { GameCard, GameModifier } from '../src/webapp/game-data.ts';
 
@@ -66,8 +66,8 @@ export function gameData(): Plugin {
 async function loadGameData(databaseFile: string, rulesFile: string) {
   const database = openDatabase(databaseFile);
 
-  const cardRows = await selectCards(database);
-  const modifierRows = await selectModifiers(database);
+  const cardRows = await selectPublishedCards(database);
+  const modifierRows = await selectPublishedModifiers(database);
 
   database.$client.close();
 

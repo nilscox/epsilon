@@ -29,7 +29,7 @@ Package manager: **pnpm**. Before committing: `pnpm format && pnpm typecheck && 
 
 ## Webapp
 
-Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root). `vite/game-data.ts` exposes the cards and modifiers of the database (`DATABASE_FILE`) and the rules file (`RULES_FILE`), both from the environment or `.env`, as the `virtual:game-data` module. Only the game fields reach the bundle: no review comment nor provenance. Deploy under a prefix with `vite build --base=/public/path/`; the host must serve `index.html` for unknown paths.
+Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root). `vite/game-data.ts` exposes the cards and modifiers of the database that are `reviewed` or `playtested` (drafts and rejected rows stay out, like in the PDF) (`DATABASE_FILE`) and the rules file (`RULES_FILE`), both from the environment or `.env`, as the `virtual:game-data` module. Only the game fields reach the bundle: no review comment nor provenance. Deploy under a prefix with `vite build --base=/public/path/`; the host must serve `index.html` for unknown paths.
 
 ## Card generation
 
@@ -39,4 +39,4 @@ Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root
 
 ## Printable cards
 
-`pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]` renders the board and the cards of the database as A4 landscape pages (4 × 2 cards of 63 × 88 mm, recto and verso alternating). The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.
+`pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]` renders the board and the reviewed or playtested cards of the database as A4 landscape pages (4 × 2 cards of 63 × 88 mm, recto and verso alternating). The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.
