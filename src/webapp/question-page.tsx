@@ -2,28 +2,27 @@ import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import { cards } from 'virtual:game-data';
 
-import type { Card } from '../cli/card-schema.ts';
 import { formatNumber, glueFrenchPunctuation } from '../typography.ts';
+import type { GameCard } from './game-data.ts';
 
 export function QuestionPage() {
   const { id } = useParams();
 
-  const index = cards.findIndex((card) => card.id === id);
-  const card = cards[index];
+  const card = cards.find((card) => card.id === id);
 
   if (!card) {
     return <p className="font-serif text-xl">Cette question n’existe pas.</p>;
   }
 
   // Keyed by id so that the revealed state is reset when changing question.
-  return <Question key={id} card={card} index={index} />;
+  return <Question key={id} card={card} />;
 }
 
-function Question({ card, index }: { card: Card; index: number }) {
+function Question({ card }: { card: GameCard }) {
   return (
     <div className="stack gap-8">
       <header className="stack gap-3">
-        <p className="text-xs font-semibold tracking-widest text-accent uppercase">Question {index + 1}</p>
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase">Question {card.number}</p>
         <h1 className="font-serif text-3xl leading-tight font-medium">{glueFrenchPunctuation(card.question)}</h1>
         <p className="text-sm text-muted">Réponse en {card.unit}</p>
       </header>

@@ -25,7 +25,7 @@ Package manager: **pnpm**. Before committing: `pnpm format && pnpm typecheck && 
 
 ## Webapp
 
-Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root). `vite/game-data.ts` exposes the data and the rules file as the `virtual:game-data` module. The rules file comes from `RULES_FILE` (environment or `.env`), e.g. `RULES_FILE=data/rules-v4.md pnpm build`. Deploy under a prefix with `vite build --base=/public/path/`; the host must serve `index.html` for unknown paths.
+Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root). `vite/game-data.ts` exposes the cards and modifiers of the database (`DATABASE_FILE`) and the rules file (`RULES_FILE`), both from the environment or `.env`, as the `virtual:game-data` module. Only the game fields reach the bundle: no review comment nor provenance. Deploy under a prefix with `vite build --base=/public/path/`; the host must serve `index.html` for unknown paths.
 
 ## Card generation
 
