@@ -23,6 +23,10 @@ Package manager: **pnpm**. Before committing: `pnpm format && pnpm typecheck && 
 - Fail loudly: throw on an invalid reply or a missing file instead of a fallback, a retry or a default value.
 - A lint rule is turned off in `oxlint.config.ts`, with its reason, rather than worked around in the code.
 
+## Admin
+
+`pnpm admin` (`vite --mode admin`, port 5174) serves `src/admin/`, a local page to browse the whole database (review fields, provenance, hidden answers): `vite/admin-api.ts` is a dev-server plugin and the admin is never built nor deployed.
+
 ## Webapp
 
 Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root). `vite/game-data.ts` exposes the cards and modifiers of the database (`DATABASE_FILE`) and the rules file (`RULES_FILE`), both from the environment or `.env`, as the `virtual:game-data` module. Only the game fields reach the bundle: no review comment nor provenance. Deploy under a prefix with `vite build --base=/public/path/`; the host must serve `index.html` for unknown paths.

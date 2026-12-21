@@ -1,45 +1,61 @@
 import { clsx } from 'clsx';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 type Cell = string | number | null;
 
 export type Column<Row> = {
   label: string;
   value: (row: Row) => Cell;
-  // Adds a select listing the values found in the rows.
-  filterable?: boolean;
+  // What the cell shows, when it is more than the value (the value still serves the search and the sort).
+  render?: (row: Row) => ReactNode;
   align?: 'right';
-  // Shown as dots until the reveal toggle is on, and left out of the search and the sort meanwhile.
-  secret?: boolean;
   nowrap?: boolean;
+  // Shown as dots until revealed, one cell at a time or all at once.
+  secret?: boolean;
 };
+
+// A select listing the values found in the rows.
+export type Filter<Row> = { label: string; value: (row: Row) => Cell };
+
+// A field of the expanded row.
+export type Detail<Row> = { label: string; value: (row: Row) => ReactNode; secret?: boolean };
 
 type Sort = { label: string; direction: 'asc' | 'desc' };
 
-// A table with a text search over every column, a filter per filterable column and a sort per column.
-export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns: Column<Row>[]; rowKey: (row: Row) => string }) {
+// A table with a text search, a select per filter, a sort per column, and rows that expand to their details.
+export function DataTable<Row>({
+  rows,
+  rowKey,
+  columns,
+  filters,
+  details,
+}: {
+  rows: Row[];
+  rowKey: (row: Row) => string;
+  columns: Column<Row>[];
+  filters: Filter<Row>[];
+  details: Detail<Row>[];
+}) {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const [sort, setSort] = useState<Sort>();
-  const [revealed, setRevealed] = useState(false);
-  // Rows whose secret cells were revealed one by one.
-  const [revealedRows, setRevealedRows] = useState<ReadonlySet<string>>(new Set());
-
-  const isHidden = (column: Column<Row>) => column.secret === true && !revealed;
-  const searchable = columns.filter((column) => !isHidden(column));
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [revealAll, setRevealAll] = useState(false);
+  // Secret cells revealed one by one, as "<row key>/<label>".
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
 
   const visibleRows = rows
-    .filter((row) => matchesSearch(row, searchable, search) && matchesFilters(row, columns, filters))
-    .sort(compareBy(searchable, sort));
+    .filter((row) => matchesSearch(row, columns, search) && matchesFilters(row, filters, selected))
+    .sort(compareBy(columns, sort));
 
-  const toggleRow = (key: string) => {
-    const next = new Set(revealedRows);
+  const toggle = (set: ReadonlySet<string>, key: string) => {
+    const next = new Set(set);
 
     if (!next.delete(key)) {
       next.add(key);
     }
 
-    setRevealedRows(next);
+    return next;
   };
 
   const toggleSort = (label: string) => {
@@ -50,6 +66,33 @@ export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns
     } else {
       setSort(undefined);
     }
+  };
+
+  const secret = (key: string, content: ReactNode) => {
+    if (revealAll || revealed.has(key)) {
+      return (
+        <button type="button" onClick={(event) => revealOne(event, key)} className="cursor-pointer text-left">
+          {content}
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={(event) => revealOne(event, key)}
+        aria-label="Afficher"
+        className="cursor-pointer text-muted"
+      >
+        •••
+      </button>
+    );
+  };
+
+  // The cell sits in a clickable row: revealing it must not expand the row.
+  const revealOne = (event: React.MouseEvent, key: string) => {
+    event.stopPropagation();
+    setRevealed(toggle(revealed, key));
   };
 
   return (
@@ -63,35 +106,31 @@ export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns
           className="w-64 rounded border bg-card px-2 py-1 text-sm"
         />
 
-        {columns
-          .filter((column) => column.filterable)
-          .map((column) => (
-            <select
-              key={column.label}
-              value={filters[column.label] ?? ''}
-              onChange={(event) => setFilters({ ...filters, [column.label]: event.target.value })}
-              className="rounded border bg-card px-2 py-1 text-sm"
-              aria-label={column.label}
-            >
-              <option value="">{column.label}</option>
-              {distinctValues(rows, column).map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          ))}
-
-        {columns.some((column) => column.secret) && (
-          <button
-            type="button"
-            onClick={() => setRevealed((value) => !value)}
-            aria-pressed={revealed}
-            className="cursor-pointer rounded border bg-card px-2 py-1 text-sm"
+        {filters.map((filter) => (
+          <select
+            key={filter.label}
+            value={selected[filter.label] ?? ''}
+            onChange={(event) => setSelected({ ...selected, [filter.label]: event.target.value })}
+            className="rounded border bg-card px-2 py-1 text-sm"
+            aria-label={filter.label}
           >
-            {revealed ? 'Masquer les valeurs' : 'Afficher les valeurs'}
-          </button>
-        )}
+            <option value="">{filter.label}</option>
+            {distinctValues(rows, filter).map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        ))}
+
+        <button
+          type="button"
+          onClick={() => setRevealAll((value) => !value)}
+          aria-pressed={revealAll}
+          className="cursor-pointer rounded border bg-card px-2 py-1 text-sm"
+        >
+          {revealAll ? 'Masquer les valeurs' : 'Afficher les valeurs'}
+        </button>
 
         <span className="ml-auto text-sm text-muted">
           {visibleRows.length} / {rows.length}
@@ -102,18 +141,14 @@ export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns
         <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b">
+              <th className="w-8" />
               {columns.map((column) => (
                 <th
                   key={column.label}
                   aria-sort={ariaSort(sort, column.label)}
                   className={clsx('px-3 py-2 font-medium whitespace-nowrap', column.align === 'right' && 'text-right')}
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleSort(column.label)}
-                    disabled={isHidden(column)}
-                    className="cursor-pointer disabled:cursor-default"
-                  >
+                  <button type="button" onClick={() => toggleSort(column.label)} className="cursor-pointer">
                     {column.label}
                     <span className="ml-1 text-muted">
                       {sort?.label === column.label ? (sort.direction === 'asc' ? '↑' : '↓') : ''}
@@ -124,12 +159,19 @@ export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns
             </tr>
           </thead>
 
-          <tbody>
-            {visibleRows.map((row) => {
-              const key = rowKey(row);
+          {visibleRows.map((row) => {
+            const key = rowKey(row);
+            const isExpanded = expanded.has(key);
 
-              return (
-                <tr key={key} className="border-b align-top last:border-b-0">
+            return (
+              <tbody key={key} className="border-b last:border-b-0">
+                <tr onClick={() => setExpanded(toggle(expanded, key))} className="cursor-pointer align-top hover:bg-paper">
+                  <td className="py-2 pl-3 text-muted">
+                    <button type="button" aria-expanded={isExpanded} aria-label="Détails" className="cursor-pointer">
+                      {isExpanded ? '▾' : '▸'}
+                    </button>
+                  </td>
+
                   {columns.map((column) => (
                     <td
                       key={column.label}
@@ -139,29 +181,38 @@ export function DataTable<Row>({ rows, columns, rowKey }: { rows: Row[]; columns
                         column.nowrap && 'whitespace-nowrap',
                       )}
                     >
-                      {isHidden(column) ? (
-                        <button
-                          type="button"
-                          onClick={() => toggleRow(key)}
-                          aria-label={`Afficher ${column.label}`}
-                          className="cursor-pointer"
-                        >
-                          {revealedRows.has(key) ? column.value(row) : '•••'}
-                        </button>
-                      ) : (
-                        column.value(row)
-                      )}
+                      {column.secret ? secret(`${key}/${column.label}`, display(column, row)) : display(column, row)}
                     </td>
                   ))}
                 </tr>
-              );
-            })}
-          </tbody>
+
+                {isExpanded && (
+                  <tr className="bg-paper">
+                    <td />
+                    <td colSpan={columns.length} className="px-3 py-3">
+                      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+                        {details.map((detail) => (
+                          <div key={detail.label} className="col-span-2 grid grid-cols-subgrid">
+                            <dt className="text-muted">{detail.label}</dt>
+                            <dd className="whitespace-pre-line">
+                              {detail.secret ? secret(`${key}/${detail.label}`, detail.value(row)) : detail.value(row)}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            );
+          })}
         </table>
       </div>
     </div>
   );
 }
+
+const display = <Row,>(column: Column<Row>, row: Row) => (column.render ? column.render(row) : column.value(row));
 
 function matchesSearch<Row>(row: Row, columns: Column<Row>[], search: string): boolean {
   const needle = search.trim().toLowerCase();
@@ -173,16 +224,16 @@ function matchesSearch<Row>(row: Row, columns: Column<Row>[], search: string): b
   );
 }
 
-function matchesFilters<Row>(row: Row, columns: Column<Row>[], filters: Record<string, string>): boolean {
-  return columns.every((column) => {
-    const wanted = filters[column.label];
+function matchesFilters<Row>(row: Row, filters: Filter<Row>[], selected: Record<string, string>): boolean {
+  return filters.every((filter) => {
+    const wanted = selected[filter.label];
 
-    return !wanted || String(column.value(row) ?? '') === wanted;
+    return !wanted || String(filter.value(row) ?? '') === wanted;
   });
 }
 
-function distinctValues<Row>(rows: Row[], column: Column<Row>): string[] {
-  return [...new Set(rows.map((row) => String(column.value(row) ?? '')))].filter(Boolean).sort();
+function distinctValues<Row>(rows: Row[], filter: Filter<Row>): string[] {
+  return [...new Set(rows.map((row) => String(filter.value(row) ?? '')))].filter(Boolean).sort();
 }
 
 // Empty cells go last whatever the direction.
