@@ -4,7 +4,10 @@ export const DOMAINS = ['earth_space', 'life', 'society', 'culture', 'tech', 'sp
 export const KINDS = ['length', 'area', 'volume', 'mass', 'duration', 'speed', 'temperature', 'count', 'money', 'date'] as const;
 export const FAMILIARITIES = ['familiar', 'vague', 'unfamiliar'] as const;
 
+const id = z.string().regex(/^[a-z0-9]{8}$/);
+
 export const cardSchema = z.object({
+  id,
   question: z
     .string()
     .describe(
@@ -50,6 +53,7 @@ export const cardSchema = z.object({
 });
 
 export const modifierSchema = z.object({
+  id,
   name: z.string(),
   description: z.string(),
 });

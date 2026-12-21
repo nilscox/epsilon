@@ -1,6 +1,7 @@
 // Usage: pnpm generate-question "<question text>" >> cards.jsonl
 // Env (from .env): AI_API_KEY, AI_BASE_URL, AI_MODEL. The model must be able to search the web by itself.
 
+import { customAlphabet } from 'nanoid';
 import { z } from 'zod';
 
 import { cardSchema } from '../shared/schema.ts';
@@ -12,8 +13,10 @@ const guessRange = z
     "Reasoning step, not shown to players. Range, in the same unit as the value, that would contain about 90% of the estimates of players with no particular knowledge of the subject. It reflects the players' ignorance, not the measurement precision of the real value (a precisely known value can still be wildly misjudged).",
   );
 
-const { bounds, anecdote, uncertainty, sources, ...head } = cardSchema.shape;
+const { id: _id, bounds, anecdote, uncertainty, sources, ...head } = cardSchema.shape;
 const generatedSchema = z.object({ ...head, guessRange, bounds, anecdote, uncertainty, sources });
+
+const createId = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 8);
 
 const SYSTEM_PROMPT = `You prepare a card for an estimation board game. Players guess an objective numeric value.
 Use web search to find the real value in reliable sources: never answer from memory. The hint is a reference point, never the value itself or a way to compute it. If sources disagree, pick the most reliable one and say so in "uncertainty".
@@ -67,9 +70,9 @@ async function main() {
 
   const generated = generatedSchema.parse(JSON.parse(content));
 
-  const { guessRange: _guessRange, ...card } = generated;
+  const { guessRange: _guessRange, ...rest } = generated;
 
-  console.log(JSON.stringify(card));
+  console.log(JSON.stringify({ id: createId(), ...rest }));
 }
 
 main().catch((error: unknown) => {
