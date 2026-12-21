@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { useState } from 'react';
 import { modifiers } from 'virtual:game-data';
 
@@ -50,7 +51,7 @@ export function ModifiersPage() {
               aria-pressed={item.id === active?.id}
               className="stack w-full gap-1 px-4 py-3 text-left"
             >
-              <span className={`text-sm ${item.id === active?.id ? 'font-semibold text-accent' : 'font-medium'}`}>
+              <span className={clsx('text-sm', item.id === active?.id ? 'font-semibold text-accent' : 'font-medium')}>
                 {item.name}
               </span>
               <span className="text-xs leading-snug text-muted">{item.description}</span>

@@ -3,9 +3,7 @@ import { useParams } from 'react-router';
 import { cards } from 'virtual:game-data';
 
 import type { Card } from '../shared/schema.ts';
-import { glueFrenchPunctuation } from '../shared/typography.ts';
-
-const formatNumber = (value: number) => value.toLocaleString('fr-FR');
+import { formatNumber, glueFrenchPunctuation } from '../shared/typography.ts';
 
 export function QuestionPage() {
   const { id } = useParams();
@@ -14,16 +12,14 @@ export function QuestionPage() {
   const card = cards[index];
 
   if (!card) {
-    return <p className="font-serif text-xl">Cette question n'existe pas.</p>;
+    return <p className="font-serif text-xl">Cette question n’existe pas.</p>;
   }
 
   // Keyed by id so that the revealed state is reset when changing question.
-  return <Question key={id} card={card} />;
+  return <Question key={id} card={card} index={index} />;
 }
 
-function Question({ card }: { card: Card }) {
-  const index = cards.indexOf(card);
-
+function Question({ card, index }: { card: Card; index: number }) {
   return (
     <div className="stack gap-8">
       <header className="stack gap-3">

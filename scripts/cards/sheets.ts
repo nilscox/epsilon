@@ -1,17 +1,17 @@
-import { CARD, type Card, type Doc, MM } from './draw.ts';
+import { CARD, type Card, type PdfDocument, MM } from './draw.ts';
 
 export type Flip = 'short' | 'long';
 
 const PAGE = { width: 297, height: 210 };
-const GRID = { cols: 4, rows: 2 };
+const GRID = { columns: 4, rows: 2 };
 const ORIGIN = {
-  x: (PAGE.width - GRID.cols * CARD.width) / 2,
+  x: (PAGE.width - GRID.columns * CARD.width) / 2,
   y: (PAGE.height - GRID.rows * CARD.height) / 2,
 };
-const PER_SHEET = GRID.cols * GRID.rows;
+const PER_SHEET = GRID.columns * GRID.rows;
 
 // One recto page then one verso page per sheet, to be printed double-sided. Each deck starts on a new sheet.
-export function writeSheets(doc: Doc, decks: Card[][], flip: Flip) {
+export function writeSheets(doc: PdfDocument, decks: Card[][], flip: Flip) {
   let sheets = 0;
 
   for (const deck of decks) {
@@ -33,35 +33,37 @@ export function writeSheets(doc: Doc, decks: Card[][], flip: Flip) {
 
 // Slot of the card on the back of the sheet: mirrored along the flip axis so both faces line up.
 function versoSlot(slot: number, flip: Flip) {
-  const row = Math.floor(slot / GRID.cols);
-  const col = slot % GRID.cols;
+  const row = Math.floor(slot / GRID.columns);
+  const column = slot % GRID.columns;
 
-  return flip === 'short' ? row * GRID.cols + (GRID.cols - 1 - col) : (GRID.rows - 1 - row) * GRID.cols + col;
+  return flip === 'short' ? row * GRID.columns + (GRID.columns - 1 - column) : (GRID.rows - 1 - row) * GRID.columns + column;
 }
 
-function drawInSlot(doc: Doc, slot: number, draw: (doc: Doc) => void) {
+function drawInSlot(doc: PdfDocument, slot: number, draw: (doc: PdfDocument) => void) {
   doc.save();
   doc.scale(MM);
-  doc.translate(ORIGIN.x + (slot % GRID.cols) * CARD.width, ORIGIN.y + Math.floor(slot / GRID.cols) * CARD.height);
+  doc.translate(ORIGIN.x + (slot % GRID.columns) * CARD.width, ORIGIN.y + Math.floor(slot / GRID.columns) * CARD.height);
   draw(doc);
   doc.restore();
 }
 
-function drawCutLines(doc: Doc) {
+function drawCutLines(doc: PdfDocument) {
   doc.save();
   doc.scale(MM);
   doc.lineWidth(0.3).strokeColor('#555').dash(1.5, { space: 1.5 });
 
   for (let row = 0; row <= GRID.rows; row++) {
     const y = ORIGIN.y + row * CARD.height;
+
     doc
       .moveTo(ORIGIN.x, y)
-      .lineTo(ORIGIN.x + GRID.cols * CARD.width, y)
+      .lineTo(ORIGIN.x + GRID.columns * CARD.width, y)
       .stroke();
   }
 
-  for (let col = 0; col <= GRID.cols; col++) {
-    const x = ORIGIN.x + col * CARD.width;
+  for (let column = 0; column <= GRID.columns; column++) {
+    const x = ORIGIN.x + column * CARD.width;
+
     doc
       .moveTo(x, ORIGIN.y)
       .lineTo(x, ORIGIN.y + GRID.rows * CARD.height)

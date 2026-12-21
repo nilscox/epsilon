@@ -1,11 +1,11 @@
-import { CARD, type Card, type Doc, textAt } from './draw.ts';
+import { CARD, type Card, type PdfDocument, textAt } from './draw.ts';
 
 export function memoCards(): Card[] {
-  return Array.from({ length: 8 }, (): Card => ({ recto: bareme, verso: actions }));
+  return Array.from({ length: 8 }, (): Card => ({ recto: scoring, verso: actions }));
 }
 
-function bareme(doc: Doc) {
-  const [peu, assez, certain] = [24.2, 38.5, 52.8] as const;
+function scoring(doc: PdfDocument) {
+  const [lowConfidence, mediumConfidence, highConfidence] = [24.2, 38.5, 52.8] as const;
   const center = (text: string, x: number, y: number, size: number, bold = false) =>
     textAt(doc, text, x, y, size, { bold, align: 'center' });
 
@@ -13,20 +13,20 @@ function bareme(doc: Doc) {
 
   (
     [
-      ['Peu', peu],
-      ['Assez', assez],
+      ['Peu', lowConfidence],
+      ['Assez', mediumConfidence],
     ] as const
   ).forEach(([word, x]) => {
     center(word, x, 19, 2.6, true);
     center('confiant', x, 22.5, 2.6, true);
   });
-  center('Certain', certain, 21, 2.6, true);
+  center('Certain', highConfidence, 21, 2.6, true);
 
   (
     [
-      [peu, '0'],
-      [assez, '−1'],
-      [certain, '−3'],
+      [lowConfidence, '0'],
+      [mediumConfidence, '−1'],
+      [highConfidence, '−3'],
     ] as const
   ).forEach(([x, points], i) => {
     center(`palier ×${i + 1}`, x, 29.3, 2.6);
@@ -62,14 +62,14 @@ function bareme(doc: Doc) {
   }
 }
 
-function actions(doc: Doc) {
+function actions(doc: PdfDocument) {
   textAt(doc, '1 ACTION PAR TOUR', CARD.width / 2, 9, 4.4, { bold: true, align: 'center' });
 
   const items: [string, string[]][] = [
     ['1. Regarder une carte', ['indice, borne étroite ou moyenne,', 'en secret']],
     ['2. Interroger un initié', ['question fermée sur la valeur', '(1 question par manche)']],
     ['3. Forcer une annonce', ['un joueur non exposé annonce', 'son estimation du moment']],
-    ["4. S'exposer", ['écrire valeur + palier, voir la', 'valeur réelle, devenir initié']],
+    ['4. S’exposer', ['écrire valeur + palier, voir la', 'valeur réelle, devenir initié']],
   ];
 
   items.forEach(([title, details], i) => {

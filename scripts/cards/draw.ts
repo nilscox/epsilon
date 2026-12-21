@@ -1,13 +1,13 @@
 import { fileURLToPath } from 'node:url';
 
-export type Doc = PDFKit.PDFDocument;
+export type PdfDocument = PDFKit.PDFDocument;
 
-// Candidate font sizes, from the largest to the smallest (never empty, so there is always a smallest one).
-export type Sizes = readonly [number, ...number[]];
+// Candidate font sizes, from the largest to the smallest.
+export type Sizes = readonly number[];
 
 export interface Card {
-  recto: (doc: Doc) => void;
-  verso: (doc: Doc) => void;
+  recto: (doc: PdfDocument) => void;
+  verso: (doc: PdfDocument) => void;
 }
 
 export const MM = 72 / 25.4;
@@ -37,12 +37,12 @@ const fonts = {
   bold: fileURLToPath(import.meta.resolve('@fontsource/noto-sans/files/noto-sans-latin-700-normal.woff')),
 };
 
-export function registerFonts(doc: Doc) {
+export function registerFonts(doc: PdfDocument) {
   doc.registerFont('regular', fonts.regular);
   doc.registerFont('bold', fonts.bold);
 }
 
-export function frame(doc: Doc, double = false) {
+export function frame(doc: PdfDocument, double = false) {
   doc.lineWidth(0.3).strokeColor('black').undash();
   doc.roundedRect(3, 3, CARD.width - 6, CARD.height - 6, 2.5).stroke();
 
@@ -52,7 +52,7 @@ export function frame(doc: Doc, double = false) {
 }
 
 // Single line of text whose baseline is at y. x is the left, center or right edge depending on the alignment.
-export function textAt(doc: Doc, text: string, x: number, y: number, size: number, options: TextOptions = {}) {
+export function textAt(doc: PdfDocument, text: string, x: number, y: number, size: number, options: TextOptions = {}) {
   const { bold = false, align = 'left' } = options;
 
   setFont(doc, size, bold);
@@ -63,20 +63,26 @@ export function textAt(doc: Doc, text: string, x: number, y: number, size: numbe
   doc.text(text, left, y, { baseline: 'alphabetic', lineBreak: false });
 }
 
-export function centerLine(doc: Doc, text: string, cy: number, size: number, bold = false) {
-  textAt(doc, text, CARD.width / 2, cy + (size * CAP_HEIGHT) / 2, size, { bold, align: 'center' });
+export function centerLine(doc: PdfDocument, text: string, centerY: number, size: number, bold = false) {
+  textAt(doc, text, CARD.width / 2, centerY + (size * CAP_HEIGHT) / 2, size, { bold, align: 'center' });
 }
 
-export function fitWidth(doc: Doc, text: string, width: number, sizes: Sizes, bold = false) {
+export function fitWidth(doc: PdfDocument, text: string, width: number, sizes: Sizes, bold = false) {
   const fits = (size: number) => {
     setFont(doc, size, bold);
     return doc.widthOfString(text) <= width;
   };
 
-  return sizes.find(fits) ?? sizes.at(-1) ?? sizes[0];
+  const size = sizes.find(fits);
+
+  if (size === undefined) {
+    throw new Error(`Text does not fit: ${text.slice(0, 60)}`);
+  }
+
+  return size;
 }
 
-export function paragraph(doc: Doc, text: string, box: Box, sizes: Sizes, options: ParagraphOptions = {}) {
+export function paragraph(doc: PdfDocument, text: string, box: Box, sizes: Sizes, options: ParagraphOptions = {}) {
   const { bold = false, align = 'center', valign = 'middle' } = options;
 
   const measure = (size: number) => {
@@ -84,12 +90,13 @@ export function paragraph(doc: Doc, text: string, box: Box, sizes: Sizes, option
     return doc.heightOfString(text, { width: box.width, lineGap: size * LINE_GAP });
   };
 
-  const size = sizes.find((s) => measure(s) <= box.height) ?? sizes.at(-1) ?? sizes[0];
-  const height = measure(size);
+  const size = sizes.find((candidate) => measure(candidate) <= box.height);
 
-  if (height > box.height) {
-    console.warn(`Text does not fit: ${text.slice(0, 60)}`);
+  if (size === undefined) {
+    throw new Error(`Text does not fit: ${text.slice(0, 60)}`);
   }
+
+  const height = measure(size);
 
   setFont(doc, size, bold);
   doc.text(text, box.x, valign === 'middle' ? box.y + (box.height - height) / 2 : box.y, {
@@ -99,11 +106,11 @@ export function paragraph(doc: Doc, text: string, box: Box, sizes: Sizes, option
   });
 }
 
-export function numberLabel(doc: Doc, label: string) {
+export function numberLabel(doc: PdfDocument, label: string) {
   textAt(doc, label, CARD.width - 6.5, CARD.height - 6, 3.6, { bold: true, align: 'right' });
 }
 
-function setFont(doc: Doc, size: number, bold: boolean) {
+function setFont(doc: PdfDocument, size: number, bold: boolean) {
   doc
     .font(bold ? 'bold' : 'regular')
     .fontSize(size)

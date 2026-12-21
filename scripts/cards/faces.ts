@@ -1,15 +1,13 @@
 import type { Card as CardData, Modifier } from '../../shared/schema.ts';
-import { glueFrenchPunctuation } from '../../shared/typography.ts';
-import { type Sizes, CARD, type Card, type Doc, centerLine, fitWidth, frame, numberLabel, paragraph } from './draw.ts';
-
-export type Format = (n: number) => string;
+import { formatNumber, glueFrenchPunctuation } from '../../shared/typography.ts';
+import { type Sizes, CARD, type Card, type PdfDocument, centerLine, fitWidth, frame, numberLabel, paragraph } from './draw.ts';
 
 const QUESTION_SIZES: Sizes = [5.5, 5, 4.5, 4, 3.6, 3.2];
 const HINT_SIZES: Sizes = [5, 4.6, 4.2, 3.8, 3.4, 3.1, 2.8];
 const BIG_SIZES: Sizes = [12, 11, 10, 9, 8, 7, 6, 5, 4];
 const BOUND_TITLES = { narrow: 'BORNE ÉTROITE', medium: 'BORNE MOYENNE' };
 
-export function questionCard(question: CardData, label: string, format: Format): Card {
+export function questionCard(question: CardData, label: string): Card {
   return {
     recto(doc) {
       frame(doc);
@@ -28,9 +26,9 @@ export function questionCard(question: CardData, label: string, format: Format):
     },
 
     verso(doc) {
-      const value = format(question.value);
+      const value = formatNumber(question.value);
       const unit = question.unit;
-      const bound = `± ${format(question.bounds.wide)} ${unit}`;
+      const bound = `± ${formatNumber(question.bounds.wide)} ${unit}`;
 
       frame(doc);
       centerLine(doc, value, 33, fitWidth(doc, value, 51, BIG_SIZES, true), true);
@@ -56,12 +54,12 @@ export function hintCard(question: CardData, label: string): Card {
   };
 }
 
-export function boundCard(kind: 'narrow' | 'medium', question: CardData, label: string, format: Format): Card {
+export function boundCard(kind: 'narrow' | 'medium', question: CardData, label: string): Card {
   return {
     recto: (doc) => hiddenBack(doc, BOUND_TITLES[kind], label),
 
     verso(doc) {
-      const bound = `± ${format(question.bounds[kind])}`;
+      const bound = `± ${formatNumber(question.bounds[kind])}`;
 
       frame(doc);
       caption(doc, BOUND_TITLES[kind]);
@@ -94,12 +92,12 @@ export function modifierCard(modifier: Modifier): Card {
   };
 }
 
-function hiddenBack(doc: Doc, title: string, label: string) {
+function hiddenBack(doc: PdfDocument, title: string, label: string) {
   frame(doc);
   centerLine(doc, title, CARD.height / 2, fitWidth(doc, title, 48, [7, 6, 5, 4], true), true);
   numberLabel(doc, label);
 }
 
-function caption(doc: Doc, text: string) {
+function caption(doc: PdfDocument, text: string) {
   centerLine(doc, text, 10, 3.2, true);
 }

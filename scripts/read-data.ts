@@ -8,15 +8,7 @@ export const readCards = (file: string) => readJsonl(file, cardSchema);
 export const readModifiers = (file: string) => readJsonl(file, modifierSchema);
 
 function readJsonl<T extends { id: string }>(file: string, schema: z.ZodType<T>): T[] {
-  let content: string;
-
-  try {
-    content = readFileSync(file, 'utf8');
-  } catch {
-    throw new Error(`Game data file not found: ${file}`);
-  }
-
-  const items = content
+  const items = readFileSync(file, 'utf8')
     .split('\n')
     .flatMap((line, index) => (line.trim() ? [{ line, number: index + 1 }] : []))
     .map(({ line, number }) => {

@@ -11,14 +11,16 @@ import { readCards, readModifiers } from './read-data.ts';
 export function gameData(): Plugin {
   const id = 'virtual:game-data';
   const resolvedId = `\0${id}`;
-  let dataDir = '';
+  let cardsFile = '';
+  let modifiersFile = '';
   let rulesFile = '';
 
   return {
     name: 'game-data',
 
     configResolved(config) {
-      dataDir = resolve(config.root, 'data');
+      cardsFile = resolve(config.root, 'data/data.jsonl');
+      modifiersFile = resolve(config.root, 'data/modifiers.jsonl');
 
       const { RULES_FILE } = loadEnv(config.mode, config.envDir, 'RULES_');
 
@@ -35,15 +37,17 @@ export function gameData(): Plugin {
 
     load(source) {
       if (source === resolvedId) {
-        return load(dataDir, rulesFile);
+        return loadGameData(cardsFile, modifiersFile, rulesFile);
       }
     },
 
     configureServer(server) {
-      server.watcher.add([dataDir, rulesFile]);
+      const files = [cardsFile, modifiersFile, rulesFile];
+
+      server.watcher.add(files);
 
       server.watcher.on('change', (file) => {
-        if (!file.startsWith(`${dataDir}/`) && file !== rulesFile) {
+        if (!files.includes(file)) {
           return;
         }
 
@@ -59,9 +63,9 @@ export function gameData(): Plugin {
   };
 }
 
-function load(dataDir: string, rulesFile: string) {
-  const cards = readCards(resolve(dataDir, 'data.jsonl'));
-  const modifiers = readModifiers(resolve(dataDir, 'modifiers.jsonl'));
+function loadGameData(cardsFile: string, modifiersFile: string, rulesFile: string) {
+  const cards = readCards(cardsFile);
+  const modifiers = readModifiers(modifiersFile);
   const rules = readRules(rulesFile);
 
   return [
@@ -72,13 +76,5 @@ function load(dataDir: string, rulesFile: string) {
 }
 
 function readRules(file: string): string {
-  let content: string;
-
-  try {
-    content = readFileSync(file, 'utf8');
-  } catch {
-    throw new Error(`Rules file not found: ${file}`);
-  }
-
-  return marked.parse(content, { async: false });
+  return marked.parse(readFileSync(file, 'utf8'), { async: false });
 }

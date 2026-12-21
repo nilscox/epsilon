@@ -1,4 +1,4 @@
-// Usage: pnpm generate-question "<question text>" >> cards.jsonl
+// Usage: pnpm generate-question "<question text>" >> data/data.jsonl
 // Env (from .env): AI_API_KEY, AI_BASE_URL, AI_MODEL. The model must be able to search the web by itself.
 
 import { customAlphabet } from 'nanoid';

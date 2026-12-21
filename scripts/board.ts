@@ -1,4 +1,4 @@
-import { CARD, type Doc, MM, textAt } from './cards/draw.ts';
+import { CARD, type PdfDocument, MM, textAt } from './cards/draw.ts';
 
 // One millimetre of play around a card.
 const SLOT = { width: CARD.width + 1, height: CARD.height + 1 };
@@ -6,7 +6,7 @@ const RADIUS = 3;
 const DASH = { top: [2.5, 1.5], track: [2, 1.5] } as const;
 
 // The board page, then a blank verso so that the sheets that follow keep their recto/verso alternation.
-export function writeBoard(doc: Doc) {
+export function writeBoard(doc: PdfDocument) {
   doc.addPage();
   doc.save();
   doc.scale(MM);
@@ -17,15 +17,15 @@ export function writeBoard(doc: Doc) {
   return 2;
 }
 
-function slot(doc: Doc, x: number, y: number, dash: readonly [number, number], width = 0.4) {
+function slot(doc: PdfDocument, x: number, y: number, dash: readonly [number, number], width = 0.4) {
   doc.lineWidth(width).dash(dash[0], { space: dash[1] }).roundedRect(x, y, SLOT.width, SLOT.height, RADIUS).stroke();
 }
 
-function label(doc: Doc, text: string, x: number, y: number, size: number, bold = true) {
+function label(doc: PdfDocument, text: string, x: number, y: number, size: number, bold = true) {
   textAt(doc, text, x, y, size, { bold, align: 'center' });
 }
 
-function drawBoard(doc: Doc) {
+function drawBoard(doc: PdfDocument) {
   doc.strokeColor('black').fillColor('black');
 
   slot(doc, 10, 10, DASH.top, 1);

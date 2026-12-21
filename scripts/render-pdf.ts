@@ -32,8 +32,6 @@ async function main() {
   }
 
   const flip: Flip = values.flip;
-  const formatter = new Intl.NumberFormat('fr', { maximumFractionDigits: 10 });
-  const format = (n: number) => formatter.format(n).replace(/[\u202f\u00a0]/g, '\u00a0');
 
   const questions = readCards(questionsFile);
   const modifiers = readModifiers(modifiersFile);
@@ -41,10 +39,10 @@ async function main() {
   const label = (index: number) => String(index + 1).padStart(digits, '0');
 
   const decks = [
-    questions.map((question, i) => questionCard(question, label(i), format)),
+    questions.map((question, i) => questionCard(question, label(i))),
     questions.map((question, i) => hintCard(question, label(i))),
-    questions.map((question, i) => boundCard('narrow', question, label(i), format)),
-    questions.map((question, i) => boundCard('medium', question, label(i), format)),
+    questions.map((question, i) => boundCard('narrow', question, label(i))),
+    questions.map((question, i) => boundCard('medium', question, label(i))),
     modifiers.map(modifierCard),
     memoCards(),
   ];

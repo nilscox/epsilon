@@ -23,7 +23,7 @@ export function Layout() {
               <NavLink
                 key={tab.to}
                 to={tab.to}
-                className={({ isActive }) => clsx(isActive ? 'font-semibold text-accent' : 'text-muted')}
+                className={({ isActive }) => (isActive ? 'font-semibold text-accent' : 'text-muted')}
               >
                 {tab.label}
               </NavLink>
@@ -55,7 +55,7 @@ function Footer() {
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="mx-auto stack max-w-xl gap-0.5 px-5 py-3 text-start"
+        className="mx-auto stack w-full max-w-xl gap-0.5 px-5 py-3 text-start"
       >
         <span className="text-xs font-semibold tracking-widest text-muted uppercase">Modificateur</span>
         <span className="font-serif text-lg leading-tight">{modifier.name}</span>
