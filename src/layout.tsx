@@ -13,9 +13,10 @@ export function Layout() {
   return (
     <div className="stack min-h-dvh">
       <header className="sticky top-0 z-10 border-b bg-paper/90 backdrop-blur">
-        <nav className="mx-auto row max-w-xl items-baseline justify-between px-5 py-4">
-          <Link to="/" className="font-serif text-2xl font-medium tracking-tight">
-            Epsilon
+        <nav className="mx-auto row max-w-xl items-center justify-between px-5 py-4">
+          <Link to="/" className="row items-center gap-2.5 font-serif text-2xl font-medium tracking-tight">
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
+            <span className="text-trim">Epsilon</span>
           </Link>
 
           <div className="row gap-5 text-sm">

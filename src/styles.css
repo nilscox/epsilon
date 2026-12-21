@@ -43,3 +43,7 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
