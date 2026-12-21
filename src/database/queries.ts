@@ -1,9 +1,7 @@
 import { asc, sql } from 'drizzle-orm';
 
-import type { openDatabase } from './client.ts';
+import type { Database } from './client.ts';
 import { cards, modifiers } from './schema.ts';
-
-type Database = ReturnType<typeof openDatabase>;
 
 export const selectCards = (database: Database) => database.select().from(cards).orderBy(asc(cards.number));
 

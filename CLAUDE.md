@@ -29,7 +29,9 @@ Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root
 
 ## Card generation
 
-`pnpm generate-question "<question>"` asks an OpenAI-compatible API (strict `json_schema`) to build a card and inserts it in the database as a `draft`, with its provenance (model, prompt hash, `guessRange`). Needs `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `DATABASE_FILE` in `.env`; the model must search the web by itself. The `.describe()`s in `src/cli/generate-question.ts` are the prompt for each field (bounds, hint, classification): change the rules there. `guessRange` is a reasoning step before the bounds; it is kept as `guessLow`/`guessHigh`.
+`pnpm generate-question [--no-verify] "<question>"` asks an OpenAI-compatible API (strict `json_schema`, `src/cli/ai.ts`) to build a card and inserts it in the database as a `draft`, with its provenance (model, prompt hash, `guessRange`), then verifies it (unless `--no-verify`). Needs `AI_API_KEY`, `AI_BASE_URL`, `AI_GENERATION_MODEL`, `AI_VERIFICATION_MODEL`, `DATABASE_FILE` in `.env`; the models must search the web by themselves. The `.describe()`s in `src/cli/generate-question.ts` are the prompt for each field (bounds, hint, classification): change the rules there. `guessRange` is a reasoning step before the bounds; it is kept as `guessLow`/`guessHigh`.
+
+`pnpm verify-card <number>` (`src/cli/verify.ts`) checks a draft: deterministic controls (ordered bounds, sources that are not a 404 or a network error, duplicate question, value found by the verifier within 5% of the card's) and a second model, different from the generator, that redoes the search. The card becomes `reviewed` when everything holds, otherwise it stays a `draft`; the report replaces its `comment`. A card is never rejected automatically.
 
 ## Printable cards
 

@@ -25,6 +25,9 @@ export const cards = snakeCase.table('cards', {
   // Printed on the card: a table has no natural order.
   number: integer().notNull().unique(),
   question: text().notNull(),
+  // Provenance of the value, kept for the review: a quote of the source, and the model's own justification.
+  evidence: text(),
+  reasoning: text(),
   value: real().notNull(),
   unit: text().notNull(),
   domain: text({ enum: DOMAINS }).notNull(),
