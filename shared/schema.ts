@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const DOMAINS = ['earth_space', 'life', 'society', 'culture', 'tech', 'sport', 'everyday'] as const;
 export const KINDS = ['length', 'area', 'volume', 'mass', 'duration', 'speed', 'temperature', 'count', 'money', 'date'] as const;
 export const FAMILIARITIES = ['familiar', 'vague', 'unfamiliar'] as const;
+export const STATUSES = ['draft', 'reviewed', 'playtested', 'rejected'] as const;
 
 const id = z.string().regex(/^[a-z0-9]{8}$/);
 
