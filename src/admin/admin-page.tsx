@@ -10,8 +10,7 @@ const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
 const formatBounds = (card: AdminCard) => `${card.narrowBound} / ${card.mediumBound} / ${card.wideBound}`;
 
-const formatGuessRange = (card: AdminCard) =>
-  card.guessLow === null || card.guessHigh === null ? null : `${card.guessLow} – ${card.guessHigh}`;
+const formatGuessRange = (card: AdminCard) => `${card.guessLow} – ${card.guessHigh}`;
 
 const cardColumns: Column<AdminCard>[] = [
   { label: 'N°', value: (card) => card.number, align: 'right' },
@@ -27,6 +26,7 @@ const cardColumns: Column<AdminCard>[] = [
   },
   { label: 'Valeur', value: (card) => card.value, align: 'right', secret: true },
   { label: 'Unité', value: (card) => card.unit, nowrap: true },
+  { label: 'Bornes', value: (card) => formatBounds(card), secret: true, nowrap: true },
   { label: 'Statut', value: (card) => card.status },
   { label: 'Modèle', value: (card) => card.model, nowrap: true },
   { label: 'Créée le', value: (card) => formatDate(card.createdAt), nowrap: true },
@@ -46,7 +46,6 @@ const cardDetails: Detail<AdminCard>[] = [
   { label: 'Anecdote', value: (card) => card.anecdote, secret: true },
   { label: 'Incertitude', value: (card) => card.uncertainty, secret: true },
   { label: 'Sources', value: (card) => <Sources sources={card.sources} /> },
-  { label: 'Bornes', value: (card) => formatBounds(card), secret: true },
   { label: 'Estimation des joueurs', value: (card) => formatGuessRange(card), secret: true },
   { label: 'Preuve', value: (card) => card.evidence, secret: true },
   { label: 'Raisonnement', value: (card) => card.reasoning, secret: true },

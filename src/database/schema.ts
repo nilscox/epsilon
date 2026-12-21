@@ -26,8 +26,8 @@ export const cards = snakeCase.table('cards', {
   number: integer().notNull().unique(),
   question: text().notNull(),
   // Provenance of the value, kept for the review: a quote of the source, and the model's own justification.
-  evidence: text(),
-  reasoning: text(),
+  evidence: text().notNull(),
+  reasoning: text().notNull(),
   value: real().notNull(),
   unit: text().notNull(),
   domain: text({ enum: DOMAINS }).notNull(),
@@ -41,9 +41,9 @@ export const cards = snakeCase.table('cards', {
   uncertainty: text().notNull(),
   sources: text({ mode: 'json' }).$type<string[]>().notNull(),
   model: text().notNull(),
-  promptHash: text(),
-  guessLow: real(),
-  guessHigh: real(),
+  promptHash: text().notNull(),
+  guessLow: real().notNull(),
+  guessHigh: real().notNull(),
   ...review,
   ...timestamps,
 });
