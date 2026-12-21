@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { z } from 'zod';
 
-import { cardSchema, modifierSchema } from './schema.ts';
+import { cardSchema, modifierSchema } from '../shared/schema.ts';
 
 export const readCards = (file: string) => readJsonl(file, cardSchema);
 export const readModifiers = (file: string) => readJsonl(file, modifierSchema);

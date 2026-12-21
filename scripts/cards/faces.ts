@@ -1,4 +1,5 @@
-import type { Card as CardData, Modifier } from '../schema.ts';
+import type { Card as CardData, Modifier } from '../../shared/schema.ts';
+import { glueFrenchPunctuation } from '../../shared/typography.ts';
 import { type Sizes, CARD, type Card, type Doc, centerLine, fitWidth, frame, numberLabel, paragraph } from './draw.ts';
 
 export type Format = (n: number) => string;
@@ -91,11 +92,6 @@ export function modifierCard(modifier: Modifier): Card {
       );
     },
   };
-}
-
-// French typography: keeps ? ! : ; » % ° attached to the previous word.
-function glueFrenchPunctuation(text: string) {
-  return text.replace(/ ([?!:;»%°])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 }
 
 function hiddenBack(doc: Doc, title: string, label: string) {
