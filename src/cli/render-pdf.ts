@@ -8,11 +8,11 @@ import { parseArgs } from 'node:util';
 
 import PDFDocument from 'pdfkit';
 
-import { writeBoard } from './board.ts';
-import { registerFonts } from './cards/draw.ts';
-import { boundCard, hintCard, modifierCard, questionCard } from './cards/faces.ts';
-import { memoCards } from './cards/memos.ts';
-import { type Flip, writeSheets } from './cards/sheets.ts';
+import { writeBoard } from './pdf/board.ts';
+import { registerFonts } from './pdf/draw.ts';
+import { boundCard, hintCard, modifierCard, questionCard } from './pdf/faces.ts';
+import { memoCards } from './pdf/memos.ts';
+import { type Flip, writeSheets } from './pdf/sheets.ts';
 import { readCards, readModifiers } from './read-data.ts';
 
 const USAGE = 'Usage: pnpm render-pdf <questions.jsonl> <modifiers.jsonl> [--out=dist/epsilon.pdf] [--flip=short|long]';

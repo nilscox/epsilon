@@ -2,8 +2,8 @@ import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import { cards } from 'virtual:game-data';
 
-import type { Card } from '../shared/schema.ts';
-import { formatNumber, glueFrenchPunctuation } from '../shared/typography.ts';
+import type { Card } from '../cli/card-schema.ts';
+import { formatNumber, glueFrenchPunctuation } from '../typography.ts';
 
 export function QuestionPage() {
   const { id } = useParams();

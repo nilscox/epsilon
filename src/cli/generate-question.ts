@@ -4,7 +4,7 @@
 import { customAlphabet } from 'nanoid';
 import { z } from 'zod';
 
-import { cardSchema } from '../shared/schema.ts';
+import { cardSchema } from './card-schema.ts';
 
 // The model reasons about the players' ignorance (guessRange) right before choosing the bounds, then it is dropped.
 const guessRange = z

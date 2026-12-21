@@ -4,10 +4,10 @@ import { resolve } from 'node:path';
 import { marked } from 'marked';
 import { loadEnv, type Plugin } from 'vite';
 
-import { readCards, readModifiers } from './read-data.ts';
+import { readCards, readModifiers } from '../src/cli/read-data.ts';
 
 // Exposes the (unversioned) game data as the `virtual:game-data` module.
-// The rules file is given by the RULES_FILE variable (environment or .env), relative to the project root.
+// The rules file is given by the RULES_FILE variable (environment or .env), relative to the working directory.
 export function gameData(): Plugin {
   const id = 'virtual:game-data';
   const resolvedId = `\0${id}`;
@@ -19,8 +19,8 @@ export function gameData(): Plugin {
     name: 'game-data',
 
     configResolved(config) {
-      cardsFile = resolve(config.root, 'data/data.jsonl');
-      modifiersFile = resolve(config.root, 'data/modifiers.jsonl');
+      cardsFile = resolve('data/data.jsonl');
+      modifiersFile = resolve('data/modifiers.jsonl');
 
       const { RULES_FILE } = loadEnv(config.mode, config.envDir, 'RULES_');
 
@@ -28,7 +28,7 @@ export function gameData(): Plugin {
         throw new Error('RULES_FILE is not set (e.g. RULES_FILE=data/rules-v4.md pnpm build)');
       }
 
-      rulesFile = resolve(config.root, RULES_FILE);
+      rulesFile = resolve(RULES_FILE);
     },
 
     resolveId(source) {

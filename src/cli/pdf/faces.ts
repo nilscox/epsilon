@@ -1,5 +1,5 @@
-import type { Card as CardData, Modifier } from '../../shared/schema.ts';
-import { formatNumber, glueFrenchPunctuation } from '../../shared/typography.ts';
+import { formatNumber, glueFrenchPunctuation } from '../../typography.ts';
+import type { Card as CardData, Modifier } from '../card-schema.ts';
 import { type Sizes, CARD, type Card, type PdfDocument, centerLine, fitWidth, frame, numberLabel, paragraph } from './draw.ts';
 
 const QUESTION_SIZES: Sizes = [5.5, 5, 4.5, 4, 3.6, 3.2];

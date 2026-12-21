@@ -8,6 +8,6 @@ if (!url) {
 
 export default defineConfig({
   dialect: 'sqlite',
-  schema: './scripts/database/schema.ts',
+  schema: './src/database/schema.ts',
   dbCredentials: { url },
 });

@@ -4,5 +4,5 @@ export default defineConfig({
   printWidth: 130,
   singleQuote: true,
   sortImports: true,
-  sortTailwindcss: { stylesheet: './src/styles.css' },
+  sortTailwindcss: { stylesheet: './src/webapp/styles.css' },
 });

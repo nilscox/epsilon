@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { cards } from 'virtual:game-data';
 
-import { glueFrenchPunctuation } from '../shared/typography.ts';
+import { glueFrenchPunctuation } from '../typography.ts';
 
 export function QuestionsPage() {
   return (

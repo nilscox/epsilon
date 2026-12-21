@@ -1,6 +1,9 @@
 import { integer, real, snakeCase, text } from 'drizzle-orm/sqlite-core';
 
-import { DOMAINS, FAMILIARITIES, KINDS, STATUSES } from '../../shared/schema.ts';
+export const DOMAINS = ['earth_space', 'life', 'society', 'culture', 'tech', 'sport', 'everyday'] as const;
+export const KINDS = ['length', 'area', 'volume', 'mass', 'duration', 'speed', 'temperature', 'count', 'money', 'date'] as const;
+export const FAMILIARITIES = ['familiar', 'vague', 'unfamiliar'] as const;
+export const STATUSES = ['draft', 'reviewed', 'playtested', 'rejected'] as const;
 
 const timestamps = {
   createdAt: integer({ mode: 'timestamp' })

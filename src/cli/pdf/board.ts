@@ -1,4 +1,4 @@
-import { CARD, type PdfDocument, MM, textAt } from './cards/draw.ts';
+import { CARD, type PdfDocument, MM, textAt } from './draw.ts';
 
 // One millimetre of play around a card.
 const SLOT = { width: CARD.width + 1, height: CARD.height + 1 };
