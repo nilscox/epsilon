@@ -23,5 +23,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src/webapp", "src/typography.ts"]
+  "include": ["src/admin", "src/webapp", "src/typography.ts"]
 }

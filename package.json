@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "admin": "vite --mode admin",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "format": "oxfmt",
