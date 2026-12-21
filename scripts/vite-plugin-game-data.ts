@@ -1,0 +1,84 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { marked } from 'marked';
+import { loadEnv, type Plugin } from 'vite';
+
+import { readCards, readModifiers } from './read-data.ts';
+
+// Exposes the (unversioned) game data as the `virtual:game-data` module.
+// The rules file is given by the RULES_FILE variable (environment or .env), relative to the project root.
+export function gameData(): Plugin {
+  const id = 'virtual:game-data';
+  const resolvedId = `\0${id}`;
+  let dataDir = '';
+  let rulesFile = '';
+
+  return {
+    name: 'game-data',
+
+    configResolved(config) {
+      dataDir = resolve(config.root, 'data');
+
+      const { RULES_FILE } = loadEnv(config.mode, config.envDir, 'RULES_');
+
+      if (!RULES_FILE) {
+        throw new Error('RULES_FILE is not set (e.g. RULES_FILE=data/rules-v4.md pnpm build)');
+      }
+
+      rulesFile = resolve(config.root, RULES_FILE);
+    },
+
+    resolveId(source) {
+      return source === id ? resolvedId : undefined;
+    },
+
+    load(source) {
+      if (source === resolvedId) {
+        return load(dataDir, rulesFile);
+      }
+    },
+
+    configureServer(server) {
+      server.watcher.add([dataDir, rulesFile]);
+
+      server.watcher.on('change', (file) => {
+        if (!file.startsWith(`${dataDir}/`) && file !== rulesFile) {
+          return;
+        }
+
+        const module = server.moduleGraph.getModuleById(resolvedId);
+
+        if (module) {
+          server.moduleGraph.invalidateModule(module);
+        }
+
+        server.ws.send({ type: 'full-reload' });
+      });
+    },
+  };
+}
+
+function load(dataDir: string, rulesFile: string) {
+  const cards = readCards(resolve(dataDir, 'data.jsonl'));
+  const modifiers = readModifiers(resolve(dataDir, 'modifiers.jsonl'));
+  const rules = readRules(rulesFile);
+
+  return [
+    `export const cards = ${JSON.stringify(cards)};`,
+    `export const modifiers = ${JSON.stringify(modifiers)};`,
+    `export const rules = ${JSON.stringify(rules)};`,
+  ].join('\n');
+}
+
+function readRules(file: string): string {
+  let content: string;
+
+  try {
+    content = readFileSync(file, 'utf8');
+  } catch {
+    throw new Error(`Rules file not found: ${file}`);
+  }
+
+  return marked.parse(content, { async: false });
+}
