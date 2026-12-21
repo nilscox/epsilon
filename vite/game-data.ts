@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { asc, sql } from 'drizzle-orm';
 import { marked } from 'marked';
 import { loadEnv, type Plugin } from 'vite';
 
 import { openDatabase } from '../src/database/client.ts';
-import { cards, modifiers } from '../src/database/schema.ts';
+import { selectCards, selectModifiers } from '../src/database/queries.ts';
+import type { cards, modifiers } from '../src/database/schema.ts';
 import type { GameCard, GameModifier } from '../src/webapp/game-data.ts';
 
 // Exposes the game data (database and rules file) as the `virtual:game-data` module.
@@ -66,11 +66,8 @@ export function gameData(): Plugin {
 async function loadGameData(databaseFile: string, rulesFile: string) {
   const database = openDatabase(databaseFile);
 
-  const cardRows = await database.select().from(cards).orderBy(asc(cards.number));
-  const modifierRows = await database
-    .select()
-    .from(modifiers)
-    .orderBy(asc(modifiers.createdAt), sql`rowid`);
+  const cardRows = await selectCards(database);
+  const modifierRows = await selectModifiers(database);
 
   database.$client.close();
 

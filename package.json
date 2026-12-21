@@ -11,7 +11,7 @@
     "format:check": "oxfmt --check",
     "typecheck": "tsc -b",
     "preview": "vite preview",
-    "render-pdf": "node src/cli/render-pdf.ts",
+    "render-pdf": "node --env-file=.env src/cli/render-pdf.ts",
     "generate-question": "node --env-file=.env src/cli/generate-question.ts"
   },
   "dependencies": {

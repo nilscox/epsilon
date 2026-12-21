@@ -4,7 +4,7 @@
 
 Epsilon: prototype of an estimation and uncertainty board game. Players estimate an objective value, pick a precision tier and a confidence level; scoring rewards calibration. `src/webapp/` is a static, phone-friendly webapp to browse the card data; `src/cli/` holds the command-line tools (card generation, PDF rendering), `src/database/` the drizzle schema, `vite/` the Vite plugins.
 
-Data keys are in English, card text (question, hint, anecdote...) in French only. `data/` is gitignored on purpose: `data.jsonl` (cards), `modifiers.jsonl`, the latest `rules-v*.md` and `todo.md`.
+Data keys are in English, card text (question, hint, anecdote...) in French only. `data/` is gitignored on purpose: the SQLite database (`DATABASE_FILE`, schema pushed with `pnpm exec drizzle-kit push`), the latest `rules-v*.md` and `todo.md`.
 
 ## Commands
 
@@ -29,8 +29,8 @@ Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root
 
 ## Card generation
 
-`pnpm generate-question "<question>" >> data/data.jsonl` asks an OpenAI-compatible API (strict `json_schema`) to build a card. Needs `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` in `.env`; the model must search the web by itself. The `.describe()`s in `src/cli/card-schema.ts` are the prompt for each field (bounds, hint, classification): change the rules there. `guessRange` is a reasoning field of the generator only, dropped from the card.
+`pnpm generate-question "<question>"` asks an OpenAI-compatible API (strict `json_schema`) to build a card and inserts it in the database as a `draft`, with its provenance (model, prompt hash, `guessRange`). Needs `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `DATABASE_FILE` in `.env`; the model must search the web by itself. The `.describe()`s in `src/cli/generate-question.ts` are the prompt for each field (bounds, hint, classification): change the rules there. `guessRange` is a reasoning step before the bounds; it is kept as `guessLow`/`guessHigh`.
 
 ## Printable cards
 
-`pnpm render-pdf data/data.jsonl data/modifiers.jsonl [--out=dist/epsilon.pdf] [--flip=short|long]` renders the board and the cards as A4 landscape pages (4 × 2 cards of 63 × 88 mm, recto and verso alternating). The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.
+`pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]` renders the board and the cards of the database as A4 landscape pages (4 × 2 cards of 63 × 88 mm, recto and verso alternating). The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.

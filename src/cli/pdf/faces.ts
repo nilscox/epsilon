@@ -1,13 +1,16 @@
+import type { cards, modifiers } from '../../database/schema.ts';
 import { formatNumber, glueFrenchPunctuation } from '../../typography.ts';
-import type { Card as CardData, Modifier } from '../card-schema.ts';
 import { type Sizes, CARD, type Card, type PdfDocument, centerLine, fitWidth, frame, numberLabel, paragraph } from './draw.ts';
 
 const QUESTION_SIZES: Sizes = [5.5, 5, 4.5, 4, 3.6, 3.2];
 const HINT_SIZES: Sizes = [5, 4.6, 4.2, 3.8, 3.4, 3.1, 2.8];
 const BIG_SIZES: Sizes = [12, 11, 10, 9, 8, 7, 6, 5, 4];
+type CardRow = typeof cards.$inferSelect;
+type ModifierRow = typeof modifiers.$inferSelect;
+
 const BOUND_TITLES = { narrow: 'BORNE ÉTROITE', medium: 'BORNE MOYENNE' };
 
-export function questionCard(question: CardData, label: string): Card {
+export function questionCard(question: CardRow, label: string): Card {
   return {
     recto(doc) {
       frame(doc);
@@ -28,7 +31,7 @@ export function questionCard(question: CardData, label: string): Card {
     verso(doc) {
       const value = formatNumber(question.value);
       const unit = question.unit;
-      const bound = `± ${formatNumber(question.bounds.wide)} ${unit}`;
+      const bound = `± ${formatNumber(question.wideBound)} ${unit}`;
 
       frame(doc);
       centerLine(doc, value, 33, fitWidth(doc, value, 51, BIG_SIZES, true), true);
@@ -41,7 +44,7 @@ export function questionCard(question: CardData, label: string): Card {
   };
 }
 
-export function hintCard(question: CardData, label: string): Card {
+export function hintCard(question: CardRow, label: string): Card {
   return {
     recto: (doc) => hiddenBack(doc, 'INDICE', label),
 
@@ -54,12 +57,12 @@ export function hintCard(question: CardData, label: string): Card {
   };
 }
 
-export function boundCard(kind: 'narrow' | 'medium', question: CardData, label: string): Card {
+export function boundCard(kind: 'narrow' | 'medium', question: CardRow, label: string): Card {
   return {
     recto: (doc) => hiddenBack(doc, BOUND_TITLES[kind], label),
 
     verso(doc) {
-      const bound = `± ${formatNumber(question.bounds[kind])}`;
+      const bound = `± ${formatNumber(question[`${kind}Bound`])}`;
 
       frame(doc);
       caption(doc, BOUND_TITLES[kind]);
@@ -70,7 +73,7 @@ export function boundCard(kind: 'narrow' | 'medium', question: CardData, label: 
   };
 }
 
-export function modifierCard(modifier: Modifier): Card {
+export function modifierCard(modifier: ModifierRow): Card {
   return {
     recto: (doc) => {
       frame(doc, true);

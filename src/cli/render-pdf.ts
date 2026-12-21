@@ -1,4 +1,5 @@
-// Usage: pnpm render-pdf <questions.jsonl> <modifiers.jsonl> [--out=dist/epsilon.pdf] [--flip=short|long]
+// Usage: pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]
+// Reads the cards and modifiers from DATABASE_FILE (from .env).
 // --flip is the flip edge of the landscape sheet when printing double-sided: "short" turns it like a book page, "long" like a calendar.
 
 import { createWriteStream, mkdirSync } from 'node:fs';
@@ -8,41 +9,44 @@ import { parseArgs } from 'node:util';
 
 import PDFDocument from 'pdfkit';
 
+import { openDatabase } from '../database/client.ts';
+import { selectCards, selectModifiers } from '../database/queries.ts';
 import { writeBoard } from './pdf/board.ts';
 import { registerFonts } from './pdf/draw.ts';
 import { boundCard, hintCard, modifierCard, questionCard } from './pdf/faces.ts';
 import { memoCards } from './pdf/memos.ts';
 import { type Flip, writeSheets } from './pdf/sheets.ts';
-import { readCards, readModifiers } from './read-data.ts';
 
-const USAGE = 'Usage: pnpm render-pdf <questions.jsonl> <modifiers.jsonl> [--out=dist/epsilon.pdf] [--flip=short|long]';
+const USAGE = 'Usage: pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]';
 
 async function main() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
+  const { values } = parseArgs({
     options: {
       out: { type: 'string', default: 'dist/epsilon.pdf' },
       flip: { type: 'string', default: 'short' },
     },
   });
-  const [questionsFile, modifiersFile] = positionals;
 
-  if (!questionsFile || !modifiersFile || (values.flip !== 'short' && values.flip !== 'long')) {
+  if (values.flip !== 'short' && values.flip !== 'long') {
     throw new Error(USAGE);
   }
 
   const flip: Flip = values.flip;
 
-  const questions = readCards(questionsFile);
-  const modifiers = readModifiers(modifiersFile);
-  const digits = Math.max(2, String(questions.length).length);
-  const label = (index: number) => String(index + 1).padStart(digits, '0');
+  const database = openDatabase();
+  const questions = await selectCards(database);
+  const modifiers = await selectModifiers(database);
+
+  database.$client.close();
+
+  const digits = Math.max(2, ...questions.map(({ number }) => String(number).length));
+  const label = (number: number) => String(number).padStart(digits, '0');
 
   const decks = [
-    questions.map((question, i) => questionCard(question, label(i))),
-    questions.map((question, i) => hintCard(question, label(i))),
-    questions.map((question, i) => boundCard('narrow', question, label(i))),
-    questions.map((question, i) => boundCard('medium', question, label(i))),
+    questions.map((question) => questionCard(question, label(question.number))),
+    questions.map((question) => hintCard(question, label(question.number))),
+    questions.map((question) => boundCard('narrow', question, label(question.number))),
+    questions.map((question) => boundCard('medium', question, label(question.number))),
     modifiers.map(modifierCard),
     memoCards(),
   ];
