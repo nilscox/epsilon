@@ -5,6 +5,7 @@ export type GameCard = {
   question: string;
   value: number;
   unit: string;
+  kind: string;
   hint: string;
   bounds: { narrow: number; medium: number; wide: number };
   anecdote: string;

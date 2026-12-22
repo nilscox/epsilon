@@ -39,4 +39,4 @@ Vite's root is `src/webapp/` (the `.env` and `dist/` stay at the repository root
 
 ## Printable cards
 
-`pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long]` renders the board and the reviewed or playtested cards of the database as A4 landscape pages (4 × 2 cards of 63 × 88 mm, recto and verso alternating). The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.
+`pnpm render-pdf [--out=dist/epsilon.pdf] [--flip=short|long] [--offset-x=0] [--offset-y=0] [--verso-cut-lines]` renders the board (A4 landscape) and the reviewed or playtested cards of the database as A4 portrait pages (3 × 3 adjoining cards of 63 × 88 mm, 3 × 6 half cards for the bounds, recto and verso alternating). The offsets, in mm, shift the verso faces to make up for the printer's duplex shift. The font comes from `@fontsource/noto-sans` because pdfkit cannot pick a weight from the variable fonts used by the webapp.

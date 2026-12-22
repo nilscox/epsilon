@@ -2,7 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import { cards } from 'virtual:game-data';
 
-import { formatNumber, glueFrenchPunctuation } from '../typography.ts';
+import { boundUnit, formatNumber, formatValue, glueFrenchPunctuation } from '../typography.ts';
 import type { GameCard } from './game-data.ts';
 
 export function QuestionPage() {
@@ -24,7 +24,7 @@ function Question({ card }: { card: GameCard }) {
       <header className="stack gap-3">
         <p className="text-xs font-semibold tracking-widest text-accent uppercase">Question {card.number}</p>
         <h1 className="font-serif text-3xl leading-tight font-medium">{glueFrenchPunctuation(card.question)}</h1>
-        <p className="text-sm text-muted">Réponse en {card.unit}</p>
+        {card.unit !== '' && <p className="text-sm text-muted">Réponse en {card.unit}</p>}
       </header>
 
       <Panel label="Indice">
@@ -34,20 +34,20 @@ function Question({ card }: { card: GameCard }) {
       <section className="stack gap-3">
         <h2 className="text-sm font-medium">Bornes</h2>
         <div className="grid grid-cols-2 gap-3">
-          <Bound label="Étroite" value={card.bounds.narrow} unit={card.unit} />
-          <Bound label="Moyenne" value={card.bounds.medium} unit={card.unit} />
+          <Bound label="Étroite" value={card.bounds.narrow} unit={boundUnit(card, card.bounds.narrow)} />
+          <Bound label="Moyenne" value={card.bounds.medium} unit={boundUnit(card, card.bounds.medium)} />
         </div>
       </section>
 
       <Panel label="Valeur réelle">
         <div className="stack gap-6">
           <p className="font-serif text-4xl tabular-nums">
-            {formatNumber(card.value)} <span className="text-xl text-muted">{card.unit}</span>
+            {formatValue(card)} <span className="text-xl text-muted">{card.unit}</span>
           </p>
 
           <Detail title="Borne large">
             <p className="font-serif text-lg tabular-nums">
-              ± {formatNumber(card.bounds.wide)} {card.unit}
+              ± {formatNumber(card.bounds.wide)} {boundUnit(card, card.bounds.wide)}
             </p>
           </Detail>
 

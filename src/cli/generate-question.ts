@@ -30,7 +30,7 @@ const generatedSchema = z.object({
   unit: z
     .string()
     .describe(
-      'Unit of the value, in French, short symbol when one exists (km, m, cm, kg, °C...). Choose the unit, and the scale (million, milliard...), so that the value stays a readable number, without more than about six digits: 8,2 milliards rather than 8 200 000 000 habitants.',
+      'Unit of the value, in French, short symbol when one exists (km, m, cm, kg, °C...). Choose the unit, and the scale (million, milliard...), so that the value stays a readable number, without more than about six digits: 8,2 milliards rather than 8 200 000 000 habitants. For a date, leave it empty: the answer is a year.',
     ),
   domain: z
     .enum(DOMAINS)

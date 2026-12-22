@@ -12,6 +12,7 @@ export interface Card {
 
 export const MM = 72 / 25.4;
 export const CARD = { width: 63, height: 88 };
+export const HALF_CARD = { width: CARD.width, height: CARD.height / 2 };
 
 interface TextOptions {
   bold?: boolean;
@@ -40,15 +41,6 @@ const fonts = {
 export function registerFonts(doc: PdfDocument) {
   doc.registerFont('regular', fonts.regular);
   doc.registerFont('bold', fonts.bold);
-}
-
-export function frame(doc: PdfDocument, double = false) {
-  doc.lineWidth(0.3).strokeColor('black').undash();
-  doc.roundedRect(3, 3, CARD.width - 6, CARD.height - 6, 2.5).stroke();
-
-  if (double) {
-    doc.roundedRect(4.5, 4.5, CARD.width - 9, CARD.height - 9, 1.5).stroke();
-  }
 }
 
 // Single line of text whose baseline is at y. x is the left, center or right edge depending on the alignment.
@@ -106,8 +98,8 @@ export function paragraph(doc: PdfDocument, text: string, box: Box, sizes: Sizes
   });
 }
 
-export function numberLabel(doc: PdfDocument, label: string) {
-  textAt(doc, label, CARD.width - 6.5, CARD.height - 6, 3.6, { bold: true, align: 'right' });
+export function numberLabel(doc: PdfDocument, label: string, cardHeight = CARD.height) {
+  textAt(doc, label, CARD.width - 6.5, cardHeight - 6, 3.6, { bold: true, align: 'right' });
 }
 
 function setFont(doc: PdfDocument, size: number, bold: boolean) {

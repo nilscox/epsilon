@@ -91,6 +91,7 @@ function toGameCard(card: typeof cards.$inferSelect): GameCard {
     question: card.question,
     value: card.value,
     unit: card.unit,
+    kind: card.kind,
     hint: card.hint,
     bounds: { narrow: card.narrowBound, medium: card.mediumBound, wide: card.wideBound },
     anecdote: card.anecdote,

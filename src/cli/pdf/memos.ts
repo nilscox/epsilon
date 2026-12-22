@@ -1,7 +1,7 @@
 import { CARD, type Card, type PdfDocument, textAt } from './draw.ts';
 
 export function memoCards(): Card[] {
-  return Array.from({ length: 8 }, (): Card => ({ recto: scoring, verso: actions }));
+  return Array.from({ length: 9 }, (): Card => ({ recto: scoring, verso: actions }));
 }
 
 function scoring(doc: PdfDocument) {
