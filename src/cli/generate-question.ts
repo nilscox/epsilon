@@ -136,6 +136,11 @@ async function main() {
 
   const card = {
     ...rest,
+    question: typographicApostrophes(rest.question),
+    unit: typographicApostrophes(rest.unit),
+    hint: typographicApostrophes(rest.hint),
+    anecdote: typographicApostrophes(rest.anecdote),
+    uncertainty: typographicApostrophes(rest.uncertainty),
     id: createId(),
     number: (last?.number ?? 0) + 1,
     narrowBound: bounds.narrow,
@@ -172,3 +177,8 @@ main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
 });
+
+// The models write straight apostrophes whatever the prompt says: the game text uses the typographic one.
+function typographicApostrophes(text: string) {
+  return text.replaceAll("'", '’');
+}
