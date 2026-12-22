@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export type RowsState<Row> = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; rows: Row[] };
 
@@ -6,10 +6,23 @@ export type RowsState<Row> = { status: 'loading' } | { status: 'error'; message:
 export type Save<Row> = (row: Row, fields: Partial<Row>) => Promise<void>;
 
 export function useRows<Row extends { id: string }>(url: string): { state: RowsState<Row>; save: Save<Row> } {
-  const [state, setState] = useState<RowsState<Row>>({ status: 'loading' });
+  const queryClient = useQueryClient();
 
-  const save = useCallback<Save<Row>>(
-    async (row, fields) => {
+  const query = useQuery({
+    queryKey: [url],
+    queryFn: async () => {
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`${url}: ${response.status} ${response.statusText}`);
+      }
+
+      return (await response.json()) as Row[];
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async ({ row, fields }: { row: Row; fields: Partial<Row> }) => {
       const response = await fetch(`${url}/${row.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -20,29 +33,25 @@ export function useRows<Row extends { id: string }>(url: string): { state: RowsS
         throw new Error(`${url}/${row.id}: ${response.status} ${await response.text()}`);
       }
 
-      const updated = (await response.json()) as Row;
-
-      setState((current) =>
-        current.status === 'ready'
-          ? { ...current, rows: current.rows.map((candidate) => (candidate.id === updated.id ? updated : candidate)) }
-          : current,
-      );
+      return (await response.json()) as Row;
     },
-    [url],
-  );
+    onSuccess: (updated) =>
+      queryClient.setQueryData<Row[]>([url], (rows) =>
+        rows?.map((candidate) => (candidate.id === updated.id ? updated : candidate)),
+      ),
+  });
 
-  useEffect(() => {
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`${url}: ${response.status} ${response.statusText}`);
-        }
+  const save: Save<Row> = async (row, fields) => {
+    await mutation.mutateAsync({ row, fields });
+  };
 
-        return response.json() as Promise<Row[]>;
-      })
-      .then((rows) => setState({ status: 'ready', rows }))
-      .catch((error: unknown) => setState({ status: 'error', message: String(error) }));
-  }, [url]);
+  if (query.status === 'pending') {
+    return { state: { status: 'loading' }, save };
+  }
 
-  return { state, save };
+  if (query.status === 'error') {
+    return { state: { status: 'error', message: String(query.error) }, save };
+  }
+
+  return { state: { status: 'ready', rows: query.data }, save };
 }
