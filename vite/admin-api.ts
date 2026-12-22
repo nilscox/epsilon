@@ -12,7 +12,7 @@ import { selectCards, selectModifiers } from '../src/database/queries.ts';
 import { cards, modifiers } from '../src/database/schema.ts';
 
 // The identifiers and the provenance of a card are not editable: they say where the row comes from.
-const cardUpdate = createUpdateSchema(cards, { sources: z.array(z.string()) })
+const cardUpdate = createUpdateSchema(cards, { sources: z.array(z.string()).optional() })
   .omit({
     id: true,
     number: true,
