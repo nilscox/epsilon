@@ -1,9 +1,10 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { cards } from 'virtual:game-data';
 
 import { boundUnit, formatNumber, formatValue, glueFrenchPunctuation } from '../typography.ts';
 import type { GameCard } from './game-data.ts';
+import { rememberQuestion } from './last-question-store.ts';
 
 export function QuestionPage() {
   const { id } = useParams();
@@ -19,6 +20,8 @@ export function QuestionPage() {
 }
 
 function Question({ card }: { card: GameCard }) {
+  useEffect(() => rememberQuestion(card.id), [card.id]);
+
   return (
     <div className="stack gap-8">
       <header className="stack gap-3">
