@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { STATUSES } from '../database/schema.ts';
 import type { AdminCard, AdminModifier } from './admin-types.ts';
 import { type Column, DataTable, type Detail, type Filter } from './data-table.tsx';
 
@@ -12,7 +13,7 @@ const formatBounds = (card: AdminCard) => `${card.narrowBound} / ${card.mediumBo
 
 const formatGuessRange = (card: AdminCard) => `${card.guessLow} – ${card.guessHigh}`;
 
-const cardColumns: Column<AdminCard>[] = [
+const cardColumns = (save: Save<AdminCard>): Column<AdminCard>[] => [
   { label: 'N°', value: (card) => card.number, align: 'right' },
   {
     label: 'Question',
@@ -27,7 +28,7 @@ const cardColumns: Column<AdminCard>[] = [
   { label: 'Valeur', value: (card) => card.value, align: 'right', secret: true },
   { label: 'Unité', value: (card) => card.unit, nowrap: true },
   { label: 'Bornes', value: (card) => formatBounds(card), secret: true, nowrap: true },
-  { label: 'Statut', value: (card) => card.status },
+  { label: 'Statut', value: (card) => card.status, render: (card) => <StatusSelect row={card} save={save} /> },
   { label: 'Modèle', value: (card) => card.model, nowrap: true },
   { label: 'Créée le', value: (card) => formatDate(card.createdAt), nowrap: true },
 ];
@@ -41,7 +42,7 @@ const cardFilters: Filter<AdminCard>[] = [
   { label: 'Prompt', value: (card) => card.promptHash },
 ];
 
-const cardDetails: Detail<AdminCard>[] = [
+const cardDetails = (save: Save<AdminCard>): Detail<AdminCard>[] => [
   { label: 'Indice', value: (card) => card.hint },
   { label: 'Anecdote', value: (card) => card.anecdote, secret: true },
   { label: 'Incertitude', value: (card) => card.uncertainty, secret: true },
@@ -49,7 +50,7 @@ const cardDetails: Detail<AdminCard>[] = [
   { label: 'Estimation des joueurs', value: (card) => formatGuessRange(card), secret: true },
   { label: 'Preuve', value: (card) => card.evidence, secret: true },
   { label: 'Raisonnement', value: (card) => card.reasoning, secret: true },
-  { label: 'Commentaire', value: (card) => card.comment },
+  { label: 'Commentaire', value: (card) => <CommentEditor row={card} save={save} /> },
   { label: 'Domaine', value: (card) => card.domain },
   { label: 'Type', value: (card) => card.kind },
   { label: 'Familiarité', value: (card) => card.familiarity },
@@ -58,7 +59,7 @@ const cardDetails: Detail<AdminCard>[] = [
   { label: 'Identifiant', value: (card) => card.id },
 ];
 
-const modifierColumns: Column<AdminModifier>[] = [
+const modifierColumns = (save: Save<AdminModifier>): Column<AdminModifier>[] => [
   {
     label: 'Nom',
     value: (modifier) => modifier.name,
@@ -71,7 +72,7 @@ const modifierColumns: Column<AdminModifier>[] = [
   },
   { label: 'Description', value: (modifier) => modifier.description },
   { label: 'Joueurs min.', value: (modifier) => modifier.minPlayers, align: 'right' },
-  { label: 'Statut', value: (modifier) => modifier.status },
+  { label: 'Statut', value: (modifier) => modifier.status, render: (modifier) => <StatusSelect row={modifier} save={save} /> },
   { label: 'Créé le', value: (modifier) => formatDate(modifier.createdAt), nowrap: true },
 ];
 
@@ -80,8 +81,8 @@ const modifierFilters: Filter<AdminModifier>[] = [
   { label: 'Statut', value: (modifier) => modifier.status },
 ];
 
-const modifierDetails: Detail<AdminModifier>[] = [
-  { label: 'Commentaire', value: (modifier) => modifier.comment },
+const modifierDetails = (save: Save<AdminModifier>): Detail<AdminModifier>[] => [
+  { label: 'Commentaire', value: (modifier) => <CommentEditor row={modifier} save={save} /> },
   { label: 'Modifié le', value: (modifier) => formatDate(modifier.updatedAt) },
   { label: 'Identifiant', value: (modifier) => modifier.id },
 ];
@@ -114,20 +115,26 @@ export function AdminPage() {
       </header>
 
       {tab === 'cards' ? (
-        <Rows state={cards}>
+        <Rows state={cards.state}>
           {(rows) => (
-            <DataTable rows={rows} rowKey={(card) => card.id} columns={cardColumns} filters={cardFilters} details={cardDetails} />
+            <DataTable
+              rows={rows}
+              rowKey={(card) => card.id}
+              columns={cardColumns(cards.save)}
+              filters={cardFilters}
+              details={cardDetails(cards.save)}
+            />
           )}
         </Rows>
       ) : (
-        <Rows state={modifiers}>
+        <Rows state={modifiers.state}>
           {(rows) => (
             <DataTable
               rows={rows}
               rowKey={(modifier) => modifier.id}
-              columns={modifierColumns}
+              columns={modifierColumns(modifiers.save)}
               filters={modifierFilters}
-              details={modifierDetails}
+              details={modifierDetails(modifiers.save)}
             />
           )}
         </Rows>
@@ -150,8 +157,36 @@ function Rows<Row>({ state, children }: { state: RowsState<Row>; children: (rows
   return children(state.rows);
 }
 
-function useRows<Row>(url: string): RowsState<Row> {
+type Reviewable = { id: string; status: (typeof STATUSES)[number]; comment: string | null };
+
+// Sends the changed fields to the admin API and puts the returned row in place of the old one.
+type Save<Row> = (row: Row, fields: Partial<Row>) => Promise<void>;
+
+function useRows<Row extends { id: string }>(url: string): { state: RowsState<Row>; save: Save<Row> } {
   const [state, setState] = useState<RowsState<Row>>({ status: 'loading' });
+
+  const save = useCallback<Save<Row>>(
+    async (row, fields) => {
+      const response = await fetch(`${url}/${row.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+      });
+
+      if (!response.ok) {
+        throw new Error(`${url}/${row.id}: ${response.status} ${await response.text()}`);
+      }
+
+      const updated = (await response.json()) as Row;
+
+      setState((current) =>
+        current.status === 'ready'
+          ? { ...current, rows: current.rows.map((candidate) => (candidate.id === updated.id ? updated : candidate)) }
+          : current,
+      );
+    },
+    [url],
+  );
 
   useEffect(() => {
     fetch(url)
@@ -166,7 +201,55 @@ function useRows<Row>(url: string): RowsState<Row> {
       .catch((error: unknown) => setState({ status: 'error', message: String(error) }));
   }, [url]);
 
-  return state;
+  return { state, save };
+}
+
+// The select sits in a clickable row: using it must not expand the row.
+function StatusSelect<Row extends Reviewable>({ row, save }: { row: Row; save: Save<Row> }) {
+  return (
+    <select
+      value={row.status}
+      onClick={(event) => event.stopPropagation()}
+      onChange={(event) => {
+        save(row, { status: event.target.value } as Partial<Row>).catch((error: unknown) => alert(String(error)));
+      }}
+      className="rounded border bg-card px-1 py-0.5"
+      aria-label="Statut"
+    >
+      {STATUSES.map((status) => (
+        <option key={status} value={status}>
+          {status}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+// An empty comment is stored as null, like a row that never had one.
+function CommentEditor<Row extends Reviewable>({ row, save }: { row: Row; save: Save<Row> }) {
+  const [comment, setComment] = useState(row.comment ?? '');
+  const changed = comment !== (row.comment ?? '');
+
+  return (
+    <div className="stack items-start gap-2">
+      <textarea
+        value={comment}
+        onChange={(event) => setComment(event.target.value)}
+        rows={Math.max(3, comment.split('\n').length)}
+        className="w-full rounded border bg-card px-2 py-1"
+      />
+      <button
+        type="button"
+        disabled={!changed}
+        onClick={() => {
+          save(row, { comment: comment.trim() || null } as Partial<Row>).catch((error: unknown) => alert(String(error)));
+        }}
+        className="cursor-pointer rounded border bg-card px-2 py-1 text-sm disabled:cursor-default disabled:opacity-50"
+      >
+        Enregistrer
+      </button>
+    </div>
+  );
 }
 
 // A source invented by the model may not be a URL: show it as it is rather than hiding the card.
