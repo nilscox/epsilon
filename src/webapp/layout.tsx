@@ -2,7 +2,7 @@ import { clsx } from 'clsx';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 
-import { useActiveModifier } from './modifier-store.ts';
+import { toggleModifier, useActiveModifiers } from './modifier-store.ts';
 import { MinPlayers } from './modifiers-page.tsx';
 
 const tabs = [
@@ -45,25 +45,46 @@ export function Layout() {
 }
 
 function Footer() {
-  const modifier = useActiveModifier();
+  const active = useActiveModifiers();
   const [expanded, setExpanded] = useState(false);
 
-  if (!modifier) {
+  if (active.length === 0) {
     return null;
   }
 
   return (
     <footer className="sticky bottom-0 z-10 border-t bg-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <button
-        type="button"
-        onClick={() => setExpanded(!expanded)}
-        className="mx-auto stack w-full max-w-xl gap-0.5 px-5 py-3 text-start"
-      >
-        <span className="text-xs font-semibold tracking-widest text-muted uppercase">Modificateur</span>
-        <span className="font-serif text-lg leading-tight">{modifier.name}</span>
-        <span className={clsx('text-xs leading-snug text-muted', !expanded && 'line-clamp-2')}>{modifier.description}</span>
-        <MinPlayers minPlayers={modifier.minPlayers} />
-      </button>
+      <div className="mx-auto stack w-full max-w-xl gap-2 px-5 py-3">
+        <span className="text-xs font-semibold tracking-widest text-muted uppercase">
+          {active.length > 1 ? 'Modificateurs' : 'Modificateur'}
+        </span>
+        {active.map((modifier) => (
+          <div key={modifier.id} className="row items-center gap-3">
+            <button type="button" onClick={() => setExpanded(!expanded)} className="stack flex-1 gap-0.5 text-start">
+              <span className="font-serif text-lg leading-tight">{modifier.name}</span>
+              <span
+                className={clsx(
+                  'text-xs leading-snug text-muted',
+                  !expanded && (active.length > 1 ? 'line-clamp-1' : 'line-clamp-2'),
+                )}
+              >
+                {modifier.description}
+              </span>
+              <MinPlayers minPlayers={modifier.minPlayers} />
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleModifier(modifier.id)}
+              aria-label={`Retirer ${modifier.name}`}
+              className="p-1 text-muted"
+            >
+              <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        ))}
+      </div>
     </footer>
   );
 }
