@@ -35,12 +35,12 @@ const cardColumns = (save: Save<AdminCard>): Column<AdminCard>[] => [
 ];
 
 const cardFilters: Filter<AdminCard>[] = [
-  { label: 'Domaine', value: (card) => card.domain },
-  { label: 'Type', value: (card) => card.kind },
-  { label: 'Familiarité', value: (card) => card.familiarity },
-  { label: 'Statut', value: (card) => card.status },
-  { label: 'Modèle', value: (card) => card.model },
-  { label: 'Prompt', value: (card) => card.promptHash },
+  { label: 'Domaine', param: 'domain', value: (card) => card.domain },
+  { label: 'Type', param: 'kind', value: (card) => card.kind },
+  { label: 'Familiarité', param: 'familiarity', value: (card) => card.familiarity },
+  { label: 'Statut', param: 'status', value: (card) => card.status },
+  { label: 'Modèle', param: 'model', value: (card) => card.model },
+  { label: 'Prompt', param: 'prompt', value: (card) => card.promptHash },
 ];
 
 const cardDetails = (save: Save<AdminCard>): Detail<AdminCard>[] => [
@@ -78,8 +78,8 @@ const modifierColumns = (save: Save<AdminModifier>): Column<AdminModifier>[] => 
 ];
 
 const modifierFilters: Filter<AdminModifier>[] = [
-  { label: 'Joueurs min.', value: (modifier) => modifier.minPlayers },
-  { label: 'Statut', value: (modifier) => modifier.status },
+  { label: 'Joueurs min.', param: 'minPlayers', value: (modifier) => modifier.minPlayers },
+  { label: 'Statut', param: 'status', value: (modifier) => modifier.status },
 ];
 
 const modifierDetails = (save: Save<AdminModifier>): Detail<AdminModifier>[] => [

@@ -1,5 +1,6 @@
 import { clsx } from 'clsx';
 import { type ReactNode, useState } from 'react';
+import { useSearchParams } from 'react-router';
 
 type Cell = string | number | null;
 
@@ -14,8 +15,8 @@ export type Column<Row> = {
   secret?: boolean;
 };
 
-// A select listing the values found in the rows.
-export type Filter<Row> = { label: string; value: (row: Row) => Cell };
+// A select listing the values found in the rows, kept in the URL under `param`.
+export type Filter<Row> = { label: string; param: string; value: (row: Row) => Cell };
 
 // A field of the expanded row.
 export type Detail<Row> = { label: string; value: (row: Row) => ReactNode; secret?: boolean };
@@ -37,7 +38,7 @@ export function DataTable<Row>({
   details: Detail<Row>[];
 }) {
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<Record<string, string>>({});
+  const [searchParams, setSearchParams] = useSearchParams();
   const [sort, setSort] = useState<Sort>();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [revealAll, setRevealAll] = useState(false);
@@ -45,7 +46,7 @@ export function DataTable<Row>({
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
 
   const visibleRows = rows
-    .filter((row) => matchesSearch(row, columns, search) && matchesFilters(row, filters, selected))
+    .filter((row) => matchesSearch(row, columns, search) && matchesFilters(row, filters, searchParams))
     .sort(compareBy(columns, sort));
 
   const toggle = (set: ReadonlySet<string>, key: string) => {
@@ -56,6 +57,23 @@ export function DataTable<Row>({
     }
 
     return next;
+  };
+
+  const select = (param: string, value: string) => {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+
+        if (value) {
+          next.set(param, value);
+        } else {
+          next.delete(param);
+        }
+
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const toggleSort = (label: string) => {
@@ -109,8 +127,8 @@ export function DataTable<Row>({
         {filters.map((filter) => (
           <select
             key={filter.label}
-            value={selected[filter.label] ?? ''}
-            onChange={(event) => setSelected({ ...selected, [filter.label]: event.target.value })}
+            value={searchParams.get(filter.param) ?? ''}
+            onChange={(event) => select(filter.param, event.target.value)}
             className="rounded border bg-card px-2 py-1 text-sm"
             aria-label={filter.label}
           >
@@ -224,9 +242,9 @@ function matchesSearch<Row>(row: Row, columns: Column<Row>[], search: string): b
   );
 }
 
-function matchesFilters<Row>(row: Row, filters: Filter<Row>[], selected: Record<string, string>): boolean {
+function matchesFilters<Row>(row: Row, filters: Filter<Row>[], searchParams: URLSearchParams): boolean {
   return filters.every((filter) => {
-    const wanted = selected[filter.label];
+    const wanted = searchParams.get(filter.param);
 
     return !wanted || String(filter.value(row) ?? '') === wanted;
   });
