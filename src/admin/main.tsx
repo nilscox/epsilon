@@ -3,14 +3,22 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 
-import { AdminPage } from './admin-page.tsx';
+import { CardsPage } from './cards-page.tsx';
+import { Layout } from './layout.tsx';
+import { ModifiersPage } from './modifiers-page.tsx';
 
 import './styles.css';
 
 const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/cards" replace /> },
-  { path: '/cards', element: <AdminPage tab="cards" /> },
-  { path: '/modifiers', element: <AdminPage tab="modifiers" /> },
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <Navigate to="/cards" replace /> },
+      { path: 'cards', element: <CardsPage /> },
+      { path: 'modifiers', element: <ModifiersPage /> },
+    ],
+  },
 ]);
 
 const root = document.getElementById('root');
