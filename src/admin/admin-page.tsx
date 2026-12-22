@@ -1,5 +1,6 @@
 import { clsx } from 'clsx';
 import { useCallback, useEffect, useState } from 'react';
+import { NavLink } from 'react-router';
 
 import { STATUSES } from '../database/schema.ts';
 import type { AdminCard, AdminModifier } from './admin-types.ts';
@@ -90,8 +91,9 @@ const modifierDetails = (save: Save<AdminModifier>): Detail<AdminModifier>[] => 
 const tabs = ['cards', 'modifiers'] as const;
 const tabLabels = { cards: 'Cartes', modifiers: 'Modificateurs' };
 
-export function AdminPage() {
-  const [tab, setTab] = useState<(typeof tabs)[number]>('cards');
+export type Tab = (typeof tabs)[number];
+
+export function AdminPage({ tab }: { tab: Tab }) {
   const cards = useRows<AdminCard>('/api/cards');
   const modifiers = useRows<AdminModifier>('/api/modifiers');
 
@@ -102,14 +104,13 @@ export function AdminPage() {
 
         <nav className="row gap-1">
           {tabs.map((name) => (
-            <button
+            <NavLink
               key={name}
-              type="button"
-              onClick={() => setTab(name)}
-              className={clsx('cursor-pointer rounded px-3 py-1 text-sm', tab === name ? 'bg-accent text-paper' : 'text-muted')}
+              to={`/${name}`}
+              className={({ isActive }) => clsx('rounded px-3 py-1 text-sm', isActive ? 'bg-accent text-paper' : 'text-muted')}
             >
               {tabLabels[name]}
-            </button>
+            </NavLink>
           ))}
         </nav>
       </header>
