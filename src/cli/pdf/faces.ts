@@ -91,6 +91,10 @@ export function modifierCard(modifier: ModifierRow): Card {
         [4.4, 4.2, 4, 3.8, 3.6, 3.4, 3.2, 3, 2.8],
         { align: 'left', valign: 'top' },
       );
+
+      if (modifier.minPlayers > 2) {
+        centerLine(doc, `${modifier.minPlayers} JOUEURS ET PLUS`, 83, 3.2, true);
+      }
     },
   };
 }

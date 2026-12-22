@@ -55,12 +55,17 @@ export function ModifiersPage() {
                 {item.name}
               </span>
               <span className="text-xs leading-snug text-muted">{item.description}</span>
+              <MinPlayers minPlayers={item.minPlayers} />
             </button>
           </li>
         ))}
       </ul>
     </div>
   );
+}
+
+export function MinPlayers({ minPlayers }: { minPlayers: number }) {
+  return minPlayers > 2 && <span className="text-xs font-medium text-accent">{minPlayers} joueurs et plus</span>;
 }
 
 function normalize(text: string) {

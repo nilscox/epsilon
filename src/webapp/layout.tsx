@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 
 import { useActiveModifier } from './modifier-store.ts';
+import { MinPlayers } from './modifiers-page.tsx';
 
 const tabs = [
   { to: '/questions', label: 'Questions' },
@@ -61,6 +62,7 @@ function Footer() {
         <span className="text-xs font-semibold tracking-widest text-muted uppercase">Modificateur</span>
         <span className="font-serif text-lg leading-tight">{modifier.name}</span>
         <span className={clsx('text-xs leading-snug text-muted', !expanded && 'line-clamp-2')}>{modifier.description}</span>
+        <MinPlayers minPlayers={modifier.minPlayers} />
       </button>
     </footer>
   );
