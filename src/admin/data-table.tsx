@@ -30,17 +30,21 @@ export function DataTable<Row>({
   columns,
   filters,
   details,
+  editor,
 }: {
   rows: Row[];
   rowKey: (row: Row) => string;
   columns: Column<Row>[];
   filters: Filter<Row>[];
   details: Detail<Row>[];
+  // The form shown in place of the details once "Modifier" is pressed; it calls `close` when done.
+  editor?: (row: Row, close: () => void) => ReactNode;
 }) {
   const [search, setSearch] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const [sort, setSort] = useState<Sort>();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [editing, setEditing] = useState<ReadonlySet<string>>(new Set());
   const [revealAll, setRevealAll] = useState(false);
   // Secret cells revealed one by one, as "<row key>/<label>".
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
@@ -180,6 +184,7 @@ export function DataTable<Row>({
           {visibleRows.map((row) => {
             const key = rowKey(row);
             const isExpanded = expanded.has(key);
+            const close = () => setEditing((current) => toggle(current, key));
 
             return (
               <tbody key={key} className="border-b last:border-b-0">
@@ -208,16 +213,31 @@ export function DataTable<Row>({
                   <tr className="bg-paper">
                     <td />
                     <td colSpan={columns.length} className="px-3 py-3">
-                      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
-                        {details.map((detail) => (
-                          <div key={detail.label} className="col-span-2 grid grid-cols-subgrid">
-                            <dt className="text-muted">{detail.label}</dt>
-                            <dd className="whitespace-pre-line">
-                              {detail.secret ? secret(`${key}/${detail.label}`, detail.value(row)) : detail.value(row)}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
+                      {editor && editing.has(key) ? (
+                        editor(row, close)
+                      ) : (
+                        <div className="stack items-start gap-3">
+                          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
+                            {details.map((detail) => (
+                              <div key={detail.label} className="col-span-2 grid grid-cols-subgrid">
+                                <dt className="text-muted">{detail.label}</dt>
+                                <dd className="whitespace-pre-line">
+                                  {detail.secret ? secret(`${key}/${detail.label}`, detail.value(row)) : detail.value(row)}
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                          {editor && (
+                            <button
+                              type="button"
+                              onClick={close}
+                              className="cursor-pointer rounded border bg-card px-2 py-1 text-sm"
+                            >
+                              Modifier
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 )}

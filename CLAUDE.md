@@ -25,7 +25,7 @@ Package manager: **pnpm**. Before committing: `pnpm format && pnpm typecheck && 
 
 ## Admin
 
-`pnpm admin` (`vite --mode admin`, port 5174) serves `src/admin/`, a local page to browse the whole database (review fields, provenance, hidden answers) and edit the status and comment of a row (the API accepts every editable field): `vite/admin-api.ts` is a dev-server plugin and the admin is never built nor deployed.
+`pnpm admin` (`vite --mode admin`, port 5174) serves `src/admin/`, a local page to browse the whole database (review fields, provenance, hidden answers), edit the status and comment of a row, and its other game fields through the "Modifier" form of the expanded row: `vite/admin-api.ts` is a dev-server plugin and the admin is never built nor deployed.
 
 ## Webapp
 

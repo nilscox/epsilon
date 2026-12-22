@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { STATUSES } from '../database/schema.ts';
 import type { Save } from './use-rows.ts';
 
@@ -23,33 +21,6 @@ export function StatusSelect<Row extends Reviewable>({ row, save }: { row: Row; 
         </option>
       ))}
     </select>
-  );
-}
-
-// An empty comment is stored as null, like a row that never had one.
-export function CommentEditor<Row extends Reviewable>({ row, save }: { row: Row; save: Save<Row> }) {
-  const [comment, setComment] = useState(row.comment ?? '');
-  const changed = comment !== (row.comment ?? '');
-
-  return (
-    <div className="stack items-start gap-2">
-      <textarea
-        value={comment}
-        onChange={(event) => setComment(event.target.value)}
-        rows={Math.max(3, comment.split('\n').length)}
-        className="w-full rounded border bg-card px-2 py-1"
-      />
-      <button
-        type="button"
-        disabled={!changed}
-        onClick={() => {
-          save(row, { comment: comment.trim() || null } as Partial<Row>).catch((error: unknown) => alert(String(error)));
-        }}
-        className="cursor-pointer rounded border bg-card px-2 py-1 text-sm disabled:cursor-default disabled:opacity-50"
-      >
-        Enregistrer
-      </button>
-    </div>
   );
 }
 
