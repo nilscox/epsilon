@@ -67,9 +67,9 @@ function actions(doc: PdfDocument) {
 
   const items: [string, string[]][] = [
     ['1. Regarder une carte', ['indice, borne étroite ou moyenne,', 'en secret']],
-    ['2. Interroger un initié', ['question fermée sur la valeur', '(1 question par manche)']],
-    ['3. Forcer une annonce', ['un joueur non exposé annonce', 'son estimation du moment']],
-    ['4. S’exposer', ['écrire valeur + palier, voir la', 'valeur réelle, devenir initié']],
+    ['2. Interroger un initié', ['comparer la valeur à un nombre', '(1 question par manche)']],
+    ['3. Demander une estimation', ['un joueur non exposé donne', 'son estimation actuelle']],
+    ['4. S’exposer', ['noter estimation + palier, voir la', 'valeur réelle, devenir initié']],
   ];
 
   items.forEach(([title, details], i) => {
